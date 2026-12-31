@@ -110,6 +110,21 @@ class Store:
     def memory_delete(self, memory_id: str) -> bool:
         with self.lock, self.connect() as db: return db.execute("DELETE FROM memories WHERE id=?", (memory_id,)).rowcount > 0
 
+    def memory_update(self, memory_id: str, content: str, category: str) -> dict[str, Any] | None:
+        content = content.strip()
+        if not content: raise ValueError("Memory cannot be empty")
+        if any(word in content.lower() for word in ("password", "api key", "token", "secret")):
+            raise ValueError("Sensitive credentials cannot be saved as memory")
+        with self.lock, self.connect() as db:
+            row = db.execute("SELECT id FROM memories WHERE id=?", (memory_id,)).fetchone()
+            if not row: return None
+            duplicate = db.execute("SELECT id FROM memories WHERE lower(content)=lower(?) AND id<>?", (content, memory_id)).fetchone()
+            if duplicate: raise ValueError("An identical memory already exists")
+            db.execute("UPDATE memories SET content=?,category=? WHERE id=?", (content, category, memory_id))
+        with self.connect() as db:
+            row = db.execute("SELECT * FROM memories WHERE id=?", (memory_id,)).fetchone()
+            return dict(row) if row else None
+
     def audit(self, action: str, details: dict[str, Any]) -> None:
         with self.lock, self.connect() as db:
             db.execute("INSERT INTO audit VALUES(?,?,?,?)", (str(uuid.uuid4()), action, json.dumps(details), now()))

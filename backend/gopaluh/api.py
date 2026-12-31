@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .core import ModelRouter, Store, PermissionGate, ToolRegistry, Workspace
@@ -26,11 +27,17 @@ class MemoryRequest(BaseModel):
     content: str = Field(min_length=1, max_length=4000)
     category: str = Field(default="general", max_length=100)
 
+class MemoryUpdateRequest(BaseModel):
+    content: str = Field(min_length=1, max_length=4000)
+    category: str = Field(default="general", max_length=100)
+
 class TaskRequest(BaseModel):
     description: str = Field(min_length=1, max_length=4000)
 
 @app.get("/api/health", dependencies=[Depends(require_auth)])
-def health(): return {"status": "ok", "ollama_available": bool(router.models()), "models": router.models()}
+def health():
+    models = router.models()
+    return {"status": "ok", "ollama_available": bool(models), "models": models}
 
 @app.post("/api/chat", dependencies=[Depends(require_auth)])
 def chat(req: ChatRequest):
@@ -51,6 +58,16 @@ def memories(q: str = ""): return store.memories(q)
 def add_memory(req: MemoryRequest):
     try: return store.memory_add(req.content, req.category)
     except ValueError as exc: raise HTTPException(400, str(exc))
+
+@app.put("/api/memories/{memory_id}", dependencies=[Depends(require_auth)])
+def update_memory(memory_id: str, req: MemoryUpdateRequest):
+    try: result = store.memory_update(memory_id, req.content, req.category)
+    except ValueError as exc: raise HTTPException(400, str(exc))
+    if result is None: raise HTTPException(404, "Memory not found")
+    return result
+
+@app.get("/api/memories/export", dependencies=[Depends(require_auth)])
+def export_memories(): return JSONResponse(store.memories())
 
 @app.delete("/api/memories/{memory_id}", dependencies=[Depends(require_auth)])
 def delete_memory(memory_id: str):

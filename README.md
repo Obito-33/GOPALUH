@@ -1,11 +1,11 @@
 # GOPALUH
 
-GOPALUH is a local-first personal assistant foundation for Windows. The current implementation includes a FastAPI backend, SQLite task and memory storage, an Ollama local-model adapter, and a React/Vite chat interface. It does not require a paid API. The Android companion, desktop native packaging, real voice engine, agent execution, secure pairing, and authenticated remote access are not implemented yet.
+GOPALUH is a local-first Windows assistant in active development. The current implementation includes FastAPI, persistent SQLite chat/memories/tasks/news, an Ollama-first model adapter, a bounded task agent, approved workspace file creation, RSS collection, and React screens for chat, tasks, memories, and news. It does not require a paid API. Local speech recognition, wake-word activation, Android, secure device pairing, Tauri packaging, and vision tools are not implemented. Tamil spoken briefings can use a browser-installed speech voice when available; this is not a dedicated local TTS engine.
 
 ## Requirements
 
 - Windows 11
-- Python 3.10 or newer
+- Python 3.12 (tested)
 - Node.js 20 or newer
 - Optional: Ollama and a model suitable for your available memory/GPU
 
@@ -14,7 +14,7 @@ GOPALUH is a local-first personal assistant foundation for Windows. The current 
 From the repository root in PowerShell:
 
 ```powershell
-py -3 -m venv .venv
+& (Join-Path $env:LOCALAPPDATA 'Python\bin\python3.12.exe') -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
 $env:PYTHONPATH = "backend"
@@ -29,7 +29,9 @@ In another PowerShell window:
 
 ```powershell
 cd desktop
+$env:NODE_OPTIONS = "--use-system-ca"
 npm install
+npm run build
 npm run dev
 ```
 
@@ -39,7 +41,7 @@ For a local model, install Ollama separately, start it, and download a small mod
 
 - `GET /api/health`
 - `POST /api/chat` with `{ "message": "...", "model": "optional-local-model" }`
-- `GET /api/memories?q=...`, `POST /api/memories`, `DELETE /api/memories/{id}`
+- `GET /api/memories?q=...`, `POST /api/memories`, `PUT /api/memories/{id}`, `DELETE /api/memories/{id}`, `GET /api/memories/export`
 - `GET /api/tasks`, `POST /api/tasks`, `GET /api/tasks/{id}`, `POST /api/tasks/{id}/cancel`
 - `POST /api/tasks/{id}/run` queues planning/execution; poll task state and logs.
 - `GET /api/news`, `POST /api/news/refresh`, `POST /api/news/briefing`

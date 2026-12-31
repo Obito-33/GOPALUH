@@ -1,10 +1,10 @@
 # Installation (Windows PowerShell)
 
-1. Install Python 3.10+ and Node.js 20+.
+1. Install Python 3.12 and Node.js 20+.
 2. Create a Python environment from the project root:
 
 ```powershell
-py -3 -m venv .venv
+& (Join-Path $env:LOCALAPPDATA 'Python\bin\python3.12.exe') -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
 ```
@@ -20,7 +20,9 @@ python -m uvicorn gopaluh.api:app --host 127.0.0.1 --port 8000
 
 ```powershell
 cd desktop
+$env:NODE_OPTIONS = "--use-system-ca"
 npm install
+npm run build
 npm run dev
 ```
 
