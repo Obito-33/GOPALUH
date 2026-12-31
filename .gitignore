@@ -1,0 +1,11 @@
+.venv*/
+__pycache__/
+*.py[cod]
+.env
+data/
+node_modules/
+dist/
+*.tsbuildinfo
+target/
+.dart_tool/
+build/
