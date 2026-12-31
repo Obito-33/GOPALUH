@@ -1,13 +1,14 @@
 # GOPALUH
 
-GOPALUH is a local-first personal assistant foundation for Windows. The current implementation includes a FastAPI backend, SQLite task and memory storage, an Ollama local-model adapter, and a React/Vite chat interface. It does not require a paid API. The Android companion, desktop native packaging, real voice engine, agent execution, secure pairing, and authenticated remote access are not implemented yet.
+GOPALUH is a local-first personal assistant foundation for Windows. The current implementation includes a FastAPI backend, SQLite task and memory storage, an Ollama local-model adapter, a React/Vite chat interface, and an optional local speech-to-text endpoint using faster-whisper.
 
 ## Requirements
 
 - Windows 11
 - Python 3.10 or newer
 - Node.js 20 or newer
-- Optional: Ollama and a model suitable for your available memory/GPU
+- Optional: Ollama and a small local model
+- Optional: faster-whisper for local voice transcription
 
 ## Run the backend
 
@@ -33,20 +34,19 @@ npm install
 npm run dev
 ```
 
-For a local model, install Ollama separately, start it, and download a small model that fits your device. Set `GOPALUH_MODEL` to its exact installed name if you want to select it explicitly. No cloud provider is configured or used implicitly.
+For local speech recognition, see [VOICE_SETUP.md](VOICE_SETUP.md). The optional Whisper model is downloaded once and then runs locally. The desktop speech-output control uses voices already installed in the browser/operating system.
 
 ## Current API
 
 - `GET /api/health`
-- `POST /api/chat` with `{ "message": "...", "model": "optional-local-model" }`
-- `GET /api/memories?q=...`, `POST /api/memories`, `DELETE /api/memories/{id}`
-- `GET /api/tasks`, `POST /api/tasks`, `GET /api/tasks/{id}`, `POST /api/tasks/{id}/cancel`
-- `POST /api/tasks/{id}/run` queues planning/execution; poll task state and logs.
+- `POST /api/chat`
+- `POST /api/voice/transcribe` (optional local faster-whisper engine)
+- `GET /api/conversation`
+- `GET/POST/DELETE /api/memories`
+- `GET/POST /api/tasks`, task status, run and cancel
 - `GET /api/news`, `POST /api/news/refresh`, `POST /api/news/briefing`
 - `GET /api/audit`
 
-The task planner is model-driven and only receives bounded memory/news/workspace tools. Workspace file creation requires a one-time approval token and is verified after writing. No shell execution tool exists. The model may only return tasks it can support; all other tasks should fail with an explicit model error or response.
+Workspace file creation requires a one-time approval token and is verified after writing. No arbitrary shell execution tool exists. Device pairing and the Flutter companion are still not implemented; do not expose the localhost backend to a network or the internet.
 
-Optional OpenRouter use requires both `GOPALUH_ALLOW_FREE_CLOUD=true` and `OPENROUTER_API_KEY`. It fetches the live model catalog and accepts only entries with zero prompt and completion prices; it never intentionally selects a paid model. Local Ollama remains preferred. Do not configure a public bind without a strong `GOPALUH_API_TOKEN`; device pairing is not implemented.
-
-Backend tests (when Python is installed): `cd backend; python -m pytest`.
+Optional OpenRouter use requires explicit opt-in and a live zero-price model catalog check. Local Ollama remains preferred.
