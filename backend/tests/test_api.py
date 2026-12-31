@@ -54,4 +54,15 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("Ollama unavailable", response.json()["detail"])
 
+    def test_voice_upload_rejects_unsupported_format_before_model_use(self):
+        response = self.client.post("/api/voice/transcribe", files={"file": ("not-audio.txt", b"plain text", "text/plain")})
+        self.assertEqual(response.status_code, 415)
+
+    def test_local_speech_output_returns_wav(self):
+        with patch("gopaluh.tts.synthesize", return_value=b"RIFF" + b"0" * 40 + b"WAVE"):
+            response = self.client.post("/api/voice/speak", json={"text":"வணக்கம்"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "audio/wav")
+        self.assertEqual(response.headers["x-gopaluh-voice"], "local-piper-ta-IN")
+
 if __name__ == "__main__": unittest.main()

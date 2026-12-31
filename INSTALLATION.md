@@ -9,6 +9,13 @@
 python -m pip install -r backend\requirements.txt
 ```
 
+For local voice input/output (optional; models are downloaded once and run locally):
+
+```powershell
+python -m pip install -r backend\voice-requirements.txt
+python scripts\download_tamil_voice.py
+```
+
 3. In the same window, start the backend:
 
 ```powershell

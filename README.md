@@ -1,6 +1,6 @@
 # GOPALUH
 
-GOPALUH is a local-first Windows assistant in active development. The current implementation includes FastAPI, persistent SQLite chat/memories/tasks/news, an Ollama-first model adapter, a bounded task agent, approved workspace file creation, RSS collection, and React screens for chat, tasks, memories, and news. It does not require a paid API. Local speech recognition, wake-word activation, Android, secure device pairing, Tauri packaging, and vision tools are not implemented. Tamil spoken briefings can use a browser-installed speech voice when available; this is not a dedicated local TTS engine.
+GOPALUH is a local-first Windows assistant in active development. The current implementation includes FastAPI, persistent SQLite chat/memories/tasks/news, an Ollama-first model adapter, a bounded task agent, approved workspace file creation, RSS collection, and React screens for chat, tasks, memories, and news. Optional push-to-talk transcription uses local faster-whisper on CPU/int8, and local Tamil speech output uses Piper. Wake-word activation, Android, secure device pairing, Tauri packaging, and vision tools are not implemented. It does not require a paid API.
 
 ## Requirements
 
@@ -40,6 +40,8 @@ For a local model, install Ollama separately, start it, and download a small mod
 ## Current API
 
 - `GET /api/health`
+- `POST /api/voice/transcribe` (optional local faster-whisper engine)
+- `POST /api/voice/speak` (optional local Tamil Piper voice; returns WAV)
 - `POST /api/chat` with `{ "message": "...", "model": "optional-local-model" }`
 - `GET /api/memories?q=...`, `POST /api/memories`, `PUT /api/memories/{id}`, `DELETE /api/memories/{id}`, `GET /api/memories/export`
 - `GET /api/tasks`, `POST /api/tasks`, `GET /api/tasks/{id}`, `POST /api/tasks/{id}/cancel`

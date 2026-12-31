@@ -1,0 +1,4 @@
+# faster-whisper 1.2.1 is not compatible with PyAV 19's removed metadata_errors argument.
+faster-whisper>=1.0
+av<19
+piper-tts>=1.2
