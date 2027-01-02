@@ -35,7 +35,7 @@ internal class DeviceCommandHandler(private val context: Context) {
             value in setOf("battery", "battery status", "பேட்டரி", "பேட்டரி நிலை") -> {
                 val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
                 val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                return "பேட்டரி $percent சதவீதம்\${if (battery.isCharging) ", சார்ஜ் ஆகிக்கொண்டிருக்கிறது." else "."}"
+                return "பேட்டரி $percent சதவீதம்${if (battery.isCharging) ", சார்ஜ் ஆகிக்கொண்டிருக்கிறது." else "."}"
             }
             value in setOf("wifi settings", "வைஃபை அமைப்புகள்") -> return launchSettings(Settings.ACTION_WIFI_SETTINGS, "Wi-Fi அமைப்புகளைத் திறக்கிறேன்.")
             value in setOf("bluetooth settings", "ப்ளூடூத் அமைப்புகள்") -> return launchSettings(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth அமைப்புகளைத் திறக்கிறேன்.")
