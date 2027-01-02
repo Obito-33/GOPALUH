@@ -5,6 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from fastapi.testclient import TestClient
+from starlette.requests import Request
+from fastapi import HTTPException
+
 
 class ApiTests(unittest.TestCase):
     @classmethod
@@ -64,5 +67,21 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["content-type"], "audio/wav")
         self.assertEqual(response.headers["x-gopaluh-voice"], "local-piper-ta-IN")
+
+    def test_remote_access_without_token_is_blocked(self):
+        request = Request({"type":"http", "method":"GET", "path":"/", "headers":[], "client":("192.0.2.10", 1234), "server":("192.0.2.1", 8000), "scheme":"http"})
+        with patch.dict(os.environ, {"GOPALUH_API_TOKEN":""}):
+            with self.assertRaises(HTTPException) as raised:
+                self.api.require_auth(request)
+        self.assertEqual(raised.exception.status_code, 503)
+
+    def test_remote_access_accepts_configured_bearer_token(self):
+        request = Request({"type":"http", "method":"GET", "path":"/", "headers":[], "client":("192.0.2.10", 1234), "server":("192.0.2.1", 8000), "scheme":"http"})
+        with patch.dict(os.environ, {"GOPALUH_API_TOKEN":"test-secret"}):
+            self.assertTrue(self.api.require_auth(request, "Bearer test-secret"))
+            with self.assertRaises(HTTPException) as raised:
+                self.api.require_auth(request, "Bearer wrong")
+        self.assertEqual(raised.exception.status_code, 401)
+
 
 if __name__ == "__main__": unittest.main()
