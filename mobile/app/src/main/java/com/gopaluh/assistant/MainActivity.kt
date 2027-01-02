@@ -148,13 +148,19 @@ class MainActivity : ComponentActivity() {
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(0xFF42100D.toInt())
-                setStroke(dp(1), 0xFFFE2A1F.toInt())
+                setColor(0xFF06243A.toInt())
+                setStroke(dp(2), 0xFF28B8FF.toInt())
             }
             elevation = dp(10).toFloat()
         }
-        val coreSize = dp(54)
+        val coreSize = dp(66)
         visualStage.addView(voiceOrb, FrameLayout.LayoutParams(coreSize, coreSize, Gravity.CENTER))
+        android.animation.ObjectAnimator.ofFloat(voiceOrb, "alpha", 0.48f, 1f).apply {
+            duration = 900
+            repeatCount = android.animation.ValueAnimator.INFINITE
+            repeatMode = android.animation.ValueAnimator.REVERSE
+            start()
+        }
         root.addView(visualStage, LinearLayout.LayoutParams(-1, 0, 1f).apply {
             topMargin = dp(4)
             bottomMargin = dp(2)
@@ -306,6 +312,7 @@ class MainActivity : ComponentActivity() {
     private inner class OrbArtworkView : android.view.View(this@MainActivity) {
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         private val random = java.util.Random(27)
+        private var pulse = 0f
         private val nodes = List(74) {
             Triple(0.29f + random.nextFloat() * 0.42f, 0.29f + random.nextFloat() * 0.42f, 0.45f + random.nextFloat() * 1.6f)
         }
@@ -316,14 +323,19 @@ class MainActivity : ComponentActivity() {
             val cy = height / 2f
             val density = resources.displayMetrics.density
             val radius = minOf(width, height) * 0.43f
+            pulse = (pulse + 0.075f) % (Math.PI.toFloat() * 2f)
+            val glow = (0.55f + 0.45f * kotlin.math.sin(pulse)).coerceIn(0.1f, 1f)
             p.style = android.graphics.Paint.Style.STROKE
+            p.color = android.graphics.Color.argb((70 + glow * 100).toInt(), 30, 166, 255)
+            p.strokeWidth = 1.8f * density
+            canvas.drawCircle(cx, cy, radius * 0.82f, p)
             p.strokeWidth = 1.1f * density
             p.strokeCap = android.graphics.Paint.Cap.ROUND
             for (i in 0 until 100) {
                 val a = Math.PI * 2.0 * i / 100.0
                 val r1 = radius * 0.88f
                 val r2 = radius * if (i % 5 == 0) 0.96f else 0.92f
-                p.color = if (i % 5 == 0) 0x66FE2A1F else 0x33FE2A1F
+                p.color = if (i % 5 == 0) 0xAA28B8FF.toInt() else 0x5528B8FF
                 canvas.drawLine(
                     cx + kotlin.math.cos(a).toFloat() * r1,
                     cy + kotlin.math.sin(a).toFloat() * r1,
@@ -336,7 +348,7 @@ class MainActivity : ComponentActivity() {
             p.style = android.graphics.Paint.Style.FILL
             p.shader = android.graphics.RadialGradient(
                 cx - blob * 0.18f, cy - blob * 0.22f, blob * 1.3f,
-                intArrayOf(0x88FE2A1F.toInt(), 0x44C7271B, 0x001D0B0B),
+                intArrayOf(0xAA27B8FF.toInt(), 0x553080FF, 0x001D0B0B),
                 floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP
             )
             canvas.drawCircle(cx, cy, blob * 1.28f, p)
@@ -345,7 +357,7 @@ class MainActivity : ComponentActivity() {
             val points = nodes.map { n -> Pair(cx + (n.first - 0.5f) * blob * 2.0f, cy + (n.second - 0.5f) * blob * 2.0f) }
             p.style = android.graphics.Paint.Style.STROKE
             p.strokeWidth = 0.65f * density
-            p.color = 0x55FE5A4F
+            p.color = (0x3388EEFF * glow).toInt()
             for (i in points.indices) {
                 for (j in i + 1 until points.size) {
                     val dx = points[i].first - points[j].first
@@ -357,13 +369,14 @@ class MainActivity : ComponentActivity() {
             }
             p.style = android.graphics.Paint.Style.FILL
             points.forEachIndexed { index, point ->
-                p.color = if (index % 7 == 0) 0xFFFF8A7D.toInt() else 0xCCFE2A1F.toInt()
+                p.color = if (index % 7 == 0 && glow > 0.72f) 0xFFFFFFFF.toInt() else 0xCC28B8FF.toInt()
                 canvas.drawCircle(point.first, point.second, nodes[index].third * density, p)
             }
-            p.color = 0x66FE2A1F
+            p.color = (0xAA28B8FF * glow).toInt()
             p.style = android.graphics.Paint.Style.STROKE
             p.strokeWidth = 1.2f * density
             canvas.drawCircle(cx, cy, blob * 0.72f, p)
+            postInvalidateDelayed(80)
         }
     }
 
