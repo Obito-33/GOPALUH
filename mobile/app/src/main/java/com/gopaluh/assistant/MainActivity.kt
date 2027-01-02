@@ -271,10 +271,13 @@ class MainActivity : ComponentActivity() {
             background = rounded(0xAA071426.toInt(), 0xFF173B5C.toInt(), dp(18).toFloat(), dp(1))
             addView(transcript, ScrollView.LayoutParams(-1, -2))
         }
-        root.addView(transcriptScroll, LinearLayout.LayoutParams(-1, dp(104)).apply {
+        val composerIndex = root.indexOfChild(composer)
+        root.removeView(composer)
+        root.addView(transcriptScroll, composerIndex, LinearLayout.LayoutParams(-1, dp(104)).apply {
             topMargin = dp(4)
             bottomMargin = dp(4)
         })
+        root.addView(composer)
 
         setContentView(root)
     }
