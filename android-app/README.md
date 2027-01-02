@@ -25,4 +25,6 @@ Select Tamil (India) in the HUD settings. On Android, Tamil and mixed Tamil/Engl
 
 ## Integration limitations
 
-The HUD's linked-PC mode expects the original Ultron API routes. The FastAPI backend in `../backend` has a different API, so the HUD's linked-PC mode has not been integrated with that backend. Standalone mode uses its existing provider options. Device launch, microphone, voice quality and live provider responses require device and service testing.
+The HUD's linked-PC mode expects the original Ultron API routes. For the GOPALUH FastAPI backend, the HUD can use the text completion adapter at `/v1/chat/completions` through **AI and keys → Another AI**. Set the API address to the backend's HTTPS origin followed by `/v1`, select an installed model or leave the model blank, and use the backend's existing access token in the API key field. Enable Another AI in the provider selection. The adapter uses the backend's stored conversation and returns a completed answer as one event. Image input and incremental token streaming are unavailable through this adapter.
+
+Device launch, microphone, voice quality and live provider responses require device and service testing.

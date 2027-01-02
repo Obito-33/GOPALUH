@@ -1,9 +1,10 @@
 """FastAPI application for the local-first GOPALUH assistant."""
 import os
+import json
 import tempfile
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks, File, Form, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import Response, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .core import ModelRouter, Store, PermissionGate, ToolRegistry, Workspace
@@ -23,6 +24,15 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:1420", "http
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=20000)
     model: str | None = None
+
+class CompletionMessage(BaseModel):
+    role: str
+    content: str
+
+class CompletionRequest(BaseModel):
+    messages: list[CompletionMessage] = Field(min_length=1)
+    model: str | None = None
+    stream: bool = False
 
 class MemoryRequest(BaseModel):
     content: str = Field(min_length=1, max_length=4000)
@@ -63,6 +73,20 @@ def chat(req: ChatRequest):
         store.message_add("user", req.message); store.message_add("assistant", answer)
         return {"response": answer}
     except RuntimeError as exc: raise HTTPException(503, str(exc))
+
+@app.post("/v1/chat/completions", dependencies=[Depends(require_auth)])
+def chat_completion(req: CompletionRequest):
+    """Text completion adapter for the Android HUD's custom AI provider."""
+    message = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
+    if not message.strip() or len(message) > 20000:
+        raise HTTPException(400, "A user message of at most 20000 characters is required")
+    result = chat(ChatRequest(message=message, model=req.model or None))["response"]
+    if req.stream:
+        def events():
+            yield "data: " + json.dumps({"choices": [{"delta": {"content": result}}]}, ensure_ascii=False) + "\n\n"
+            yield "data: [DONE]\n\n"
+        return StreamingResponse(events(), media_type="text/event-stream")
+    return {"choices": [{"message": {"role": "assistant", "content": result}}]}
 
 @app.post("/api/voice/transcribe", dependencies=[Depends(require_auth)])
 async def voice_transcribe(file: UploadFile = File(...), language: str | None = Form(None)):

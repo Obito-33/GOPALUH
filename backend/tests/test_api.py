@@ -57,6 +57,20 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("Ollama unavailable", response.json()["detail"])
 
+    def test_hud_completion_stream_uses_local_chat(self):
+        with patch.object(self.api.router, "chat", return_value="வணக்கம்") as model:
+            response = self.client.post("/v1/chat/completions", json={
+                "messages": [{"role": "user", "content": "Hello"}], "stream": True,
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('"content": "வணக்கம்"', response.text)
+        self.assertIn("data: [DONE]", response.text)
+        self.assertEqual(model.call_args.args[0][-1]["content"], "Hello")
+
+    def test_hud_completion_requires_user_message(self):
+        response = self.client.post("/v1/chat/completions", json={"messages": [{"role": "system", "content": "Hello"}]})
+        self.assertEqual(response.status_code, 400)
+
     def test_voice_upload_rejects_unsupported_format_before_model_use(self):
         response = self.client.post("/api/voice/transcribe", files={"file": ("not-audio.txt", b"plain text", "text/plain")})
         self.assertEqual(response.status_code, 415)
