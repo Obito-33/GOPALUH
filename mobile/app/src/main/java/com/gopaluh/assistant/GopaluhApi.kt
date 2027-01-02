@@ -15,7 +15,7 @@ class GopaluhApi(private val baseUrl: String, private val token: String) {
 
     private fun request(path: String, method: String, body: String?): String {
         val root = baseUrl.trim().trimEnd('/')
-        require(root.startsWith("https://") || root.startsWith("http://127.0.0.1") || root.startsWith("http://localhost")) {
+        require(root.startsWith("https://")) {
             "Network access requires HTTPS. Plain HTTP is allowed only on this device's localhost."
         }
         val c = (URL(root + path).openConnection() as HttpURLConnection).apply {
