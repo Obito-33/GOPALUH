@@ -90,7 +90,14 @@ class MainActivity : ComponentActivity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(message, lp(-1, -2, 0, 10, 0, 6))
         root.addView(buttonRow(button("Send") { sendMessage() }, button("🎙 Speak") { requestMic() }))
-        root.addView(endpoint, lp(-1, -2, 0, 10, 0, 4))
+        val connectionHint = TextView(this).apply {
+            text = "AI Chat பயன்படுத்த backend HTTPS URL மற்றும் token அமைத்து Save API அழுத்துங்கள்."
+            textSize = 12f
+            setTextColor(0xFFB9C8DD.toInt())
+            setPadding(4, 8, 4, 4)
+        }
+        root.addView(connectionHint)
+        root.addView(endpoint, lp(-1, -2, 0, 4, 0, 4))
         root.addView(token, lp(-1, -2, 0, 0, 0, 4))
         root.addView(buttonRow(
             button("Save API") { saveApi() },
@@ -99,10 +106,12 @@ class MainActivity : ComponentActivity() {
         ))
         root.addView(buttonRow(
             button("Open app") { askAppName() },
-            button("Call contact") { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) },
+            button("Call contact") { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) }
+        ), lp(-1, -2, 0, 6, 0, 0))
+        root.addView(buttonRow(
             button("Read alerts") { showNotifications() },
             button("Settings") { startActivity(Intent(Settings.ACTION_SETTINGS)) }
-        ))
+        ), lp(-1, -2, 0, 4, 0, 0))
         setContentView(root)
     }
 
@@ -117,6 +126,13 @@ class MainActivity : ComponentActivity() {
     private fun button(label: String, action: () -> Unit) = Button(this).apply {
         text = label
         isAllCaps = false
+        maxLines = 2
+        textSize = 12f
+        setTextColor(0xFFF7FAFF.toInt())
+        setPadding(6, 4, 6, 4)
+        minWidth = 0
+        minHeight = 48
+        backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF315B91.toInt())
         setOnClickListener { action() }
     }
 
@@ -219,11 +235,18 @@ class MainActivity : ComponentActivity() {
 
     private fun handleSpokenCommand(command: String) {
         val lower = command.lowercase(Locale.ROOT).trim()
-        val openPrefix = listOf("open ", "திற ")
-        val callPrefix = listOf("call ", "அழை ")
+        val openPrefix = listOf("open ", "திற ", "ஓபன் ")
+        val callPrefix = listOf("call ", "அழை ", "கால் ")
         val open = openPrefix.firstOrNull { lower.startsWith(it) }
-        if (open != null) {
-            openApp(command.drop(open.length).trim())
+        val appName = when {
+            open != null -> command.drop(open.length).trim()
+            lower.endsWith(" திற") -> command.dropLast(" திற".length).trim()
+            lower.endsWith(" திறந்து வை") -> command.dropLast(" திறந்து வை".length).trim()
+            lower.endsWith(" open") -> command.dropLast(" open".length).trim()
+            else -> ""
+        }.removeSuffix("-ஐ").removeSuffix("ஐ").trim()
+        if (appName.isNotBlank()) {
+            openApp(appName)
             return
         }
         val call = callPrefix.firstOrNull { lower.startsWith(it) }
@@ -237,7 +260,7 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        if (lower == "settings" || lower == "அமைப்புகள்" || lower == "அமைப்புகளை திற") {
+        if (lower == "settings" || lower == "அமைப்புகள்" || lower == "அமைப்புகளை திற" || lower == "செட்டிங்ஸ் திற") {
             startActivity(Intent(Settings.ACTION_SETTINGS))
             return
         }
