@@ -23,7 +23,6 @@ jobs:
       GOPALUH_KEYSTORE_PASSWORD: ${{ secrets.GOPALUH_KEYSTORE_PASSWORD }}
       GOPALUH_KEY_ALIAS: ${{ secrets.GOPALUH_KEY_ALIAS }}
       GOPALUH_KEY_PASSWORD: ${{ secrets.GOPALUH_KEY_PASSWORD }}
-      GOPALUH_KEYSTORE_PATH: ${{ runner.temp }}/gopaluh-release.jks
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -46,6 +45,8 @@ jobs:
       - name: Prepare owner-provided release keystore
         if: ${{ env.GOPALUH_KEYSTORE_BASE64 != '' && env.GOPALUH_KEYSTORE_PASSWORD != '' && env.GOPALUH_KEY_ALIAS != '' && env.GOPALUH_KEY_PASSWORD != '' }}
         shell: bash
+        env:
+          GOPALUH_KEYSTORE_PATH: ${{ runner.temp }}/gopaluh-release.jks
         run: |
           set -euo pipefail
           printf '%s' "$GOPALUH_KEYSTORE_BASE64" | base64 --decode > "$GOPALUH_KEYSTORE_PATH"
@@ -54,6 +55,8 @@ jobs:
       - name: Build signed release APK
         if: ${{ env.GOPALUH_KEYSTORE_BASE64 != '' && env.GOPALUH_KEYSTORE_PASSWORD != '' && env.GOPALUH_KEY_ALIAS != '' && env.GOPALUH_KEY_PASSWORD != '' }}
         working-directory: mobile
+        env:
+          GOPALUH_KEYSTORE_PATH: ${{ runner.temp }}/gopaluh-release.jks
         run: gradle --no-daemon assembleRelease
       - name: Upload signed release APK
         if: ${{ env.GOPALUH_KEYSTORE_BASE64 != '' && env.GOPALUH_KEYSTORE_PASSWORD != '' && env.GOPALUH_KEY_ALIAS != '' && env.GOPALUH_KEY_PASSWORD != '' }}
