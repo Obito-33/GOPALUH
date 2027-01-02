@@ -15,6 +15,7 @@ import android.speech.tts.UtteranceProgressListener
 import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -220,7 +221,7 @@ class MainActivity : ComponentActivity() {
         message = EditText(this).apply {
             hint = "கோபாலிடம் கேளுங்கள்"
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
             setTextColor(0xFFFEF3EF.toInt())
             setHintTextColor(0xFFCCAFAB.toInt())
