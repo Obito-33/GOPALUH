@@ -11,6 +11,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
@@ -69,6 +70,27 @@ class MainActivity : ComponentActivity() {
                 if (tamilVoice != null) tts?.voice = tamilVoice else tts?.language = Locale("ta", "IN")
                 tts?.setSpeechRate(0.94f)
                 tts?.setPitch(0.88f)
+                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {
+                        runOnUiThread {
+                            voiceStatus.text = "கோபால் பேசுகிறார்..."
+                            voiceOrb.text = "♪"
+                        }
+                    }
+                    override fun onDone(utteranceId: String?) {
+                        runOnUiThread {
+                            voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"
+                            voiceOrb.text = "G"
+                        }
+                    }
+                    @Deprecated("Deprecated in Android API")
+                    override fun onError(utteranceId: String?) {
+                        runOnUiThread {
+                            voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"
+                            voiceOrb.text = "G"
+                        }
+                    }
+                })
             }
         }
         window.statusBarColor = 0xFF080E1D.toInt()
@@ -271,10 +293,20 @@ class MainActivity : ComponentActivity() {
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {}
-                override fun onError(error: Int) { voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"; voiceOrb.text = "G"; toast("Voice recognition error: $error") }
+                override fun onError(error: Int) {
+                    voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"
+                    voiceOrb.text = "G"
+                    toast("Voice recognition error: $error")
+                }
                 override fun onResults(results: Bundle?) {
+                    voiceStatus.text = "செயலாக்குகிறேன்..."
+                    voiceOrb.text = "…"
                     val said = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
-                    if (said.isBlank()) return
+                    if (said.isBlank()) {
+                        voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"
+                        voiceOrb.text = "G"
+                        return
+                    }
                     val lower = said.lowercase(Locale.ROOT)
                     val wake = listOf("கோபால்", "கோபாலா", "கோபாலு", "gopal", "gopala", "gopalu")
                     if (wake.any { lower == it }) {
