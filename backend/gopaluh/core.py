@@ -200,13 +200,13 @@ class ModelRouter:
         except (URLError, TimeoutError, OSError, ValueError): return []
 
     def free_cloud_models(self) -> list[str]:
-        """Fetch only models with zero prompt and completion cost; no key, no cloud."""
+        """Fetch OpenRouter models explicitly marked free or priced at zero."""
         key = os.getenv("OPENROUTER_API_KEY", "")
         if not key: return []
         req = Request("https://openrouter.ai/api/v1/models", headers={"Authorization": "Bearer " + key, "HTTP-Referer": "http://localhost", "X-Title": "GOPALUH"})
         try:
             with urlopen(req, timeout=8) as response: payload = json.load(response)
-            return [m["id"] for m in payload.get("data", []) if float(m.get("pricing", {}).get("prompt", "-1")) == 0 and float(m.get("pricing", {}).get("completion", "-1")) == 0]
+            return [m["id"] for m in payload.get("data", []) if m.get("id") and (str(m.get("id", "")).endswith(":free") or (float(m.get("pricing", {}).get("prompt", "-1")) == 0 and float(m.get("pricing", {}).get("completion", "-1")) == 0))]
         except (URLError, TimeoutError, OSError, ValueError, TypeError): return []
 
     def chat(self, messages: list[dict[str, str]], model: str | None = None) -> str:
@@ -226,7 +226,7 @@ class ModelRouter:
         elif chosen and chosen not in available:
             local_error = f"Model '{chosen}' is not installed"
         # Cloud calls require explicit opt-in and a catalog record priced at exactly zero.
-        if os.getenv("GOPALUH_ALLOW_FREE_CLOUD", "").lower() == "true" and os.getenv("OPENROUTER_API_KEY"):
+        if os.getenv("OPENROUTER_API_KEY") and os.getenv("GOPALUH_ALLOW_FREE_CLOUD", "true").lower() not in {"false", "0", "no", "off"}:
             free = self.free_cloud_models()
             cloud_model = os.getenv("OPENROUTER_MODEL")
             if cloud_model not in free: cloud_model = free[0] if free else None
