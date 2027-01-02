@@ -63,6 +63,27 @@
 .jv.jv .ph-ico.on, .jv.jv .ph-start, .jv.jv .ph-tabs button[aria-selected="true"],
 .jv.jv .ph-tabs button[aria-pressed="true"] { background: var(--gp-text); color: var(--gp-bg); }
 .jv.jv .ps-row>svg:first-child { color: var(--gopaluh-accent-ink); }
+.jv.jv .pu { background: var(--gp-bg); }
+.jv.jv .pu-way, .jv.jv .pu-ai, .jv.jv .pu input[type="password"] {
+  background: var(--gp-card);
+  color: var(--gp-text);
+  border-color: var(--gp-edge);
+}
+.jv.jv .pu-way:active { background: var(--gp-surface); }
+.jv.jv .up-row, .jv.jv .ph-seeing .ph-say { background: var(--gp-card); color: var(--gp-text); }
+.jv.jv .up-do { background: var(--gp-bg); }
+.jv.jv .up-ring svg:first-child { stroke: color-mix(in srgb, var(--gopaluh-primary) 38%, var(--gp-surface)); }
+.jv.jv .up-row.on .jv-reset { background: var(--gp-text); color: var(--gp-bg); }
+.jv.jv .ph-start { background: var(--gopaluh-primary-ink); color: var(--gp-bg); }
+:root[data-gopaluh-theme="light"]::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: max(env(safe-area-inset-top), 24px);
+  background: #10243a;
+  z-index: 100;
+  pointer-events: none;
+}
 .jv.jv .jv-tip-bubble { background: var(--gp-card); color: var(--gp-text); }
 .jv.jv .gopaluh-header, .gopaluh-onboard-brand { display: flex; align-items: center; gap: 10px; }
 .gopaluh-header svg, .gopaluh-onboard-brand svg, .gopaluh-about svg,
