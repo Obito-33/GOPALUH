@@ -16,41 +16,42 @@ internal class DeviceCommandHandler(private val context: Context) {
         val text = raw.trim()
         val value = text.lowercase(Locale.ROOT)
         when {
-            value in setOf("volume up", "increase volume", "சத்தத்தை கூட்டு", "வால்யூம் கூட்டு") -> {
+            value in setOf("volume up", "increase volume", "சத்தத்தை கூட்டு", "வால்யூம் கூட்டு", "சத்தம் கூட்டு", "வால்யூமை கூட்டு") -> {
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
                 return "சத்தத்தை அதிகரித்துவிட்டேன்."
             }
-            value in setOf("volume down", "decrease volume", "சத்தத்தை குறை", "வால்யூம் குறை") -> {
+            value in setOf("volume down", "decrease volume", "சத்தத்தை குறை", "வால்யூம் குறை", "சத்தம் குறை", "வால்யூமை குறை") -> {
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
                 return "சத்தத்தைக் குறைத்துவிட்டேன்."
             }
-            value in setOf("mute", "mute volume", "மியூட்", "சத்தத்தை நிறுத்து") -> {
+            value in setOf("mute", "mute volume", "மியூட்", "சத்தத்தை நிறுத்து", "சத்தத்தை அணை") -> {
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
                 return "மியூட் செய்துவிட்டேன்."
             }
-            value in setOf("unmute", "sound on", "மியூட் நீக்கு", "சத்தத்தை இயக்கு") -> {
+            value in setOf("unmute", "sound on", "மியூட் நீக்கு", "சத்தத்தை இயக்கு", "சத்தத்தை மீண்டும் இயக்கு") -> {
                 audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI)
                 return "சத்தத்தை மீண்டும் இயக்கிவிட்டேன்."
             }
-            value in setOf("battery", "battery status", "பேட்டரி", "பேட்டரி நிலை") -> {
+            value in setOf("battery", "battery status", "பேட்டரி", "பேட்டரி நிலை", "பேட்டரி எவ்வளவு", "சார்ஜ் எவ்வளவு") -> {
                 val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
                 val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
                 return "பேட்டரி $percent சதவீதம்${if (battery.isCharging) ", சார்ஜ் ஆகிக்கொண்டிருக்கிறது." else "."}"
             }
-            value in setOf("wifi settings", "வைஃபை அமைப்புகள்") -> return launchSettings(Settings.ACTION_WIFI_SETTINGS, "Wi-Fi அமைப்புகளைத் திறக்கிறேன்.")
-            value in setOf("bluetooth settings", "ப்ளூடூத் அமைப்புகள்") -> return launchSettings(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth அமைப்புகளைத் திறக்கிறேன்.")
-            value in setOf("sound settings", "ஒலி அமைப்புகள்") -> return launchSettings(Settings.ACTION_SOUND_SETTINGS, "ஒலி அமைப்புகளைத் திறக்கிறேன்.")
-            value in setOf("display settings", "திரை அமைப்புகள்") -> return launchSettings(Settings.ACTION_DISPLAY_SETTINGS, "திரை அமைப்புகளைத் திறக்கிறேன்.")
+            value in setOf("wifi settings", "வைஃபை அமைப்புகள்", "வைஃபை திற", "வைபை திற") -> return launchSettings(Settings.ACTION_WIFI_SETTINGS, "Wi-Fi அமைப்புகளைத் திறக்கிறேன்.")
+            value in setOf("bluetooth settings", "ப்ளூடூத் அமைப்புகள்", "ப்ளூடூத் திற", "புளூடூத் திற") -> return launchSettings(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth அமைப்புகளைத் திறக்கிறேன்.")
+            value in setOf("sound settings", "ஒலி அமைப்புகள்", "சவுண்ட் அமைப்புகள்") -> return launchSettings(Settings.ACTION_SOUND_SETTINGS, "ஒலி அமைப்புகளைத் திறக்கிறேன்.")
+            value in setOf("display settings", "திரை அமைப்புகள்", "டிஸ்ப்ளே அமைப்புகள்") -> return launchSettings(Settings.ACTION_DISPLAY_SETTINGS, "திரை அமைப்புகளைத் திறக்கிறேன்.")
         }
 
-        val timer = Regex("""^(?:set\s+)?timer\s+(\d{1,5})\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)$""", RegexOption.IGNORE_CASE).matchEntire(text)
-            ?: Regex("""^(\d{1,5})\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\s+timer$""", RegexOption.IGNORE_CASE).matchEntire(text)
+        val timerUnits = "seconds?|secs?|minutes?|mins?|hours?|hrs?|விநாடி(?:கள்)?|நொடி(?:கள்)?|நிமிடம்(?:கள்)?|மணி(?:நேரம்)?"
+        val timer = Regex("""^(?:(?:set\s+)?timer|டைமர்)\s+(\d{1,5})\s*($timerUnits)$""", RegexOption.IGNORE_CASE).matchEntire(text)
+            ?: Regex("""^(\d{1,5})\s*($timerUnits)\s+(?:timer|டைமர்)$""", RegexOption.IGNORE_CASE).matchEntire(text)
         if (timer != null) {
             val amount = timer.groupValues[1].toIntOrNull() ?: return "Timer நேரத்தைப் புரிந்துகொள்ள முடியவில்லை."
             val unit = timer.groupValues[2].lowercase(Locale.ROOT)
             val multiplier = when {
-                unit.startsWith("h") -> 3600
-                unit.startsWith("m") -> 60
+                unit.startsWith("h") || unit.startsWith("மணி") -> 3600
+                unit.startsWith("m") || unit.startsWith("நிமிடம்") -> 60
                 else -> 1
             }
             val seconds = amount.toLong() * multiplier
@@ -62,7 +63,7 @@ internal class DeviceCommandHandler(private val context: Context) {
             return launch(intent, "Timer தொடங்கிவிட்டது.")
         }
 
-        val alarm = Regex("""^(?:set\s+)?alarm\s+(\d{1,2}):(\d{2})\s*(am|pm)?$""", RegexOption.IGNORE_CASE).matchEntire(text)
+        val alarm = Regex("""^(?:(?:set\s+)?alarm|அலாரம்)\s+(\d{1,2}):(\d{2})\s*(am|pm)?$""", RegexOption.IGNORE_CASE).matchEntire(text)
         if (alarm != null) {
             var hour = alarm.groupValues[1].toIntOrNull() ?: return null
             val minute = alarm.groupValues[2].toIntOrNull() ?: return null
