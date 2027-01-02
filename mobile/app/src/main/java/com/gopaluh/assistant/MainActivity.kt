@@ -96,7 +96,7 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(22), dp(16), dp(22), dp(14))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xFF050102.toInt(), 0xFF0D0503.toInt(), 0xFF1C0706.toInt())
+                intArrayOf(0xFF030812.toInt(), 0xFF071426.toInt(), 0xFF09284B.toInt())
             )
         }
 
@@ -109,14 +109,14 @@ class MainActivity : ComponentActivity() {
             text = "GOPALUH"
             textSize = 23f
             letterSpacing = 0.22f
-            setTextColor(0xFFFEF3EF.toInt())
+            setTextColor(0xFFEAF7FF.toInt())
             setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL))
         })
         brandStack.addView(TextView(this).apply {
             text = "○  Standalone"
             textSize = 12f
             letterSpacing = 0.04f
-            setTextColor(0xFFCCAFAB.toInt())
+            setTextColor(0xFF9AB9D3.toInt())
             setPadding(1, dp(3), 0, 0)
         })
         header.addView(brandStack, LinearLayout.LayoutParams(0, -2, 1f))
@@ -144,7 +144,7 @@ class MainActivity : ComponentActivity() {
             text = "G"
             textSize = 26f
             gravity = Gravity.CENTER
-            setTextColor(0xFFFFE8E3.toInt())
+            setTextColor(0xFFEAF7FF.toInt())
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
             textSize = 14f
             gravity = Gravity.CENTER
             letterSpacing = 0.015f
-            setTextColor(0xFFCCAFAB.toInt())
+            setTextColor(0xFF9AB9D3.toInt())
             setPadding(0, dp(2), 0, dp(8))
             setOnClickListener { requestMic() }
         }
@@ -181,7 +181,7 @@ class MainActivity : ComponentActivity() {
             textSize = 34f
             gravity = Gravity.CENTER
             letterSpacing = -0.025f
-            setTextColor(0xFFFEF3EF.toInt())
+            setTextColor(0xFFEAF7FF.toInt())
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
             setPadding(0, 0, 0, dp(12))
         }, LinearLayout.LayoutParams(-1, -2))
@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(8), dp(7), dp(7), dp(7))
-            background = rounded(0xFF1D0B0B.toInt(), 0xFF392B2A.toInt(), dp(30).toFloat(), dp(1))
+            background = rounded(0xFF0B1B30.toInt(), 0xFF173B5C.toInt(), dp(30).toFloat(), dp(1))
         }
         composer.addView(smallComposerIcon("▧", "Camera") {
             val camera = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
@@ -229,8 +229,8 @@ class MainActivity : ComponentActivity() {
             textSize = 14f
             setSingleLine(true)
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
-            setTextColor(0xFFFEF3EF.toInt())
-            setHintTextColor(0xFFCCAFAB.toInt())
+            setTextColor(0xFFEAF7FF.toInt())
+            setHintTextColor(0xFF9AB9D3.toInt())
             setPadding(dp(5), 0, dp(4), 0)
             background = null
             setOnEditorActionListener { _, actionId, _ ->
@@ -245,11 +245,11 @@ class MainActivity : ComponentActivity() {
             text = "●"
             textSize = 23f
             gravity = Gravity.CENTER
-            setTextColor(0xFFFFF4F0.toInt())
+            setTextColor(0xFFEAF7FF.toInt())
             contentDescription = "Speak to GOPALUH"
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFF03B26.toInt(), 0xFFC7271B.toInt())
+                intArrayOf(0xFF168DFF.toInt(), 0xFF0756C8.toInt())
             ).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
             elevation = dp(5).toFloat()
             setOnClickListener { requestMic() }
@@ -263,7 +263,7 @@ class MainActivity : ComponentActivity() {
         transcript = TextView(this).apply {
             text = "வணக்கம்! நான் கோபால்.\nமைக் பொத்தானை அழுத்திப் பேசுங்கள்."
             textSize = 15f
-            setTextColor(0xFFFEF3EF.toInt())
+            setTextColor(0xFFEAF7FF.toInt())
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
         setContentView(root)
@@ -282,7 +282,7 @@ class MainActivity : ComponentActivity() {
         text = glyph
         textSize = 23f
         gravity = Gravity.CENTER
-        setTextColor(0xFFFEF3EF.toInt())
+        setTextColor(0xFFEAF7FF.toInt())
         contentDescription = label
         background = rounded(0x221D0B0B, 0x00392B2A, dp(18).toFloat(), 0)
         setOnClickListener { action() }
@@ -294,8 +294,8 @@ class MainActivity : ComponentActivity() {
         textSize = 12f
         gravity = Gravity.CENTER
         setPadding(dp(17), 0, dp(17), 0)
-        setTextColor(0xFFFEF3EF.toInt())
-        background = rounded(0x001D0B0B, 0xFF6B302B.toInt(), dp(26).toFloat(), dp(1))
+        setTextColor(0xFFEAF7FF.toInt())
+        background = rounded(0x001D0B0B, 0xFF20547A.toInt(), dp(26).toFloat(), dp(1))
         setOnClickListener { action() }
     }
 
@@ -303,7 +303,7 @@ class MainActivity : ComponentActivity() {
         text = glyph
         textSize = 21f
         gravity = Gravity.CENTER
-        setTextColor(0xFFCCAFAB.toInt())
+        setTextColor(0xFF9AB9D3.toInt())
         contentDescription = label
         setOnClickListener { action() }
         layoutParams = LinearLayout.LayoutParams(dp(39), dp(48))
@@ -399,10 +399,10 @@ class MainActivity : ComponentActivity() {
 
     private fun field(hintText: String) = EditText(this).apply {
         hint = hintText
-        setHintTextColor(0xFFCCAFAB.toInt())
-        setTextColor(0xFFFEF3EF.toInt())
+        setHintTextColor(0xFF9AB9D3.toInt())
+        setTextColor(0xFFEAF7FF.toInt())
         background = android.graphics.drawable.GradientDrawable().apply {
-            setColor(0xFF1D0B0B.toInt()); cornerRadius = dp(14).toFloat(); setStroke(dp(1), 0xFF392B2A.toInt())
+            setColor(0xFF0B1B30.toInt()); cornerRadius = dp(14).toFloat(); setStroke(dp(1), 0xFF173B5C.toInt())
         }
         setPadding(12, 8, 12, 8)
     }
@@ -412,11 +412,11 @@ class MainActivity : ComponentActivity() {
         isAllCaps = false
         maxLines = 2
         textSize = 12f
-        setTextColor(0xFFF7FAFF.toInt())
+        setTextColor(0xFFEAF7FF.toInt())
         setPadding(6, 4, 6, 4)
         minWidth = 0
         minHeight = 48
-        backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF47110F.toInt())
+        backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF0D3558.toInt())
         setOnClickListener { action() }
     }
 
@@ -434,10 +434,33 @@ class MainActivity : ComponentActivity() {
             if (speak) {
                 voiceStatus.text = "கோபால் பேசுகிறார்..."
                 voiceOrb.text = "♪"
-                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gopaluh-answer")
+                worker.execute {
+                    try {
+                        val wav = api().speak(text)
+                        val audioFile = java.io.File(cacheDir, "gopaluh-male-voice.wav")
+                        audioFile.writeBytes(wav)
+                        runOnUiThread {
+                            try {
+                                val player = android.media.MediaPlayer()
+                                player.setDataSource(audioFile.absolutePath)
+                                player.setOnCompletionListener { it.release(); voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"; voiceOrb.text = "G" }
+                                player.setOnErrorListener { mp, _, _ -> mp.release(); fallbackLocalSpeech(text); true }
+                                player.setOnPreparedListener { it.start() }
+                                player.prepareAsync()
+                            } catch (_: Exception) { fallbackLocalSpeech(text) }
+                        }
+                    } catch (_: Exception) {
+                        runOnUiThread { fallbackLocalSpeech(text) }
+                    }
+                }
             }
             transcript.post { (transcript.parent as? ScrollView)?.fullScroll(ScrollView.FOCUS_DOWN) }
         }
+    }
+
+    private fun fallbackLocalSpeech(text: String) {
+        voiceStatus.text = "கோபால் பேசுகிறார்..."
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gopaluh-local-fallback")
     }
 
     private fun api(): GopaluhApi {
