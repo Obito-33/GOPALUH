@@ -72,113 +72,298 @@ class MainActivity : ComponentActivity() {
                 tts?.setPitch(0.88f)
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {
-                        runOnUiThread {
-                            voiceStatus.text = "கோபால் பேசுகிறார்..."
-                            voiceOrb.text = "♪"
-                        }
+                        runOnUiThread { voiceStatus.text = "கோபால் பேசுகிறார்..." }
                     }
                     override fun onDone(utteranceId: String?) {
-                        runOnUiThread {
-                            voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"
-                            voiceOrb.text = "G"
-                        }
+                        runOnUiThread { voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்" }
                     }
                     @Deprecated("Deprecated in Android API")
                     override fun onError(utteranceId: String?) {
-                        runOnUiThread {
-                            voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"
-                            voiceOrb.text = "G"
-                        }
+                        runOnUiThread { voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்" }
                     }
                 })
             }
         }
-        window.statusBarColor = 0xFF080E1D.toInt()
-        window.navigationBarColor = 0xFF080E1D.toInt()
+
+        window.statusBarColor = android.graphics.Color.rgb(5, 1, 2)
+        window.navigationBarColor = android.graphics.Color.rgb(13, 5, 3)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = 0
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 18, 20, 14)
-            setBackgroundColor(0xFF080E1D.toInt())
+            setPadding(dp(22), dp(16), dp(22), dp(14))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF050102.toInt(), 0xFF0D0503.toInt(), 0xFF1C0706.toInt())
+            )
         }
-        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val brand = TextView(this).apply {
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brandStack = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brandStack.addView(TextView(this).apply {
             text = "GOPALUH"
-            textSize = 25f
-            letterSpacing = 0.12f
-            setTextColor(0xFFEAF2FF.toInt())
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        }
-        top.addView(brand, LinearLayout.LayoutParams(0, 52, 1f))
-        top.addView(button("⚙") { showApiSettings() }, LinearLayout.LayoutParams(52, 48))
-        root.addView(top)
-        root.addView(TextView(this).apply {
-            text = "உங்கள் தமிழ் AI உதவியாளர்"
-            textSize = 15f
-            gravity = Gravity.CENTER
-            setTextColor(0xFF9CB8E8.toInt())
-            setPadding(0, 2, 0, 10)
+            textSize = 23f
+            letterSpacing = 0.22f
+            setTextColor(0xFFFEF3EF.toInt())
+            setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL))
         })
-        val orbWrap = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, 12, 0, 8) }
+        brandStack.addView(TextView(this).apply {
+            text = "○  Standalone"
+            textSize = 12f
+            letterSpacing = 0.04f
+            setTextColor(0xFFCCAFAB.toInt())
+            setPadding(1, dp(3), 0, 0)
+        })
+        header.addView(brandStack, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(topIcon("◉", "Profile") {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("GOPALUH")
+                .setMessage("உங்கள் தமிழ் AI உதவியாளர்\n\nசொல்லுங்க Owner!")
+                .setPositiveButton("OK", null).show()
+        })
+        header.addView(topIcon("▤", "Chat") {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Main chat")
+                .setMessage(transcript.text.ifBlank { "Your chats show up here." })
+                .setPositiveButton("Close", null)
+                .setNeutralButton("Clear") { _, _ ->
+                    transcript.text = "வணக்கம்! நான் கோபால்.\nமைக் பொத்தானை அழுத்திப் பேசுங்கள்."
+                }.show()
+        })
+        header.addView(topIcon("☷", "Settings") { showApiSettings() })
+        root.addView(header, LinearLayout.LayoutParams(-1, dp(58)))
+
+        val visualStage = FrameLayout(this)
+        visualStage.addView(OrbArtworkView(), FrameLayout.LayoutParams(-1, -1))
         voiceOrb = TextView(this).apply {
             text = "G"
-            textSize = 48f
+            textSize = 26f
             gravity = Gravity.CENTER
-            setTextColor(0xFFFFFFFF.toInt())
+            setTextColor(0xFFFFE8E3.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(0xFF087BFF.toInt())
-                setStroke(3, 0xFF65B5FF.toInt())
+                setColor(0xFF42100D.toInt())
+                setStroke(dp(1), 0xFFFE2A1F.toInt())
             }
-            elevation = 18f
+            elevation = dp(10).toFloat()
         }
-        orbWrap.addView(voiceOrb, LinearLayout.LayoutParams(144, 144))
-        root.addView(orbWrap)
+        val coreSize = dp(54)
+        visualStage.addView(voiceOrb, FrameLayout.LayoutParams(coreSize, coreSize, Gravity.CENTER))
+        root.addView(visualStage, LinearLayout.LayoutParams(-1, 0, 1f).apply {
+            topMargin = dp(4)
+            bottomMargin = dp(2)
+        })
+
         voiceStatus = TextView(this).apply {
-            text = "கோபால் தயாராக இருக்கிறேன்"
-            textSize = 16f
+            text = "பேச மையத்தைத் தொடுங்கள்"
+            textSize = 14f
             gravity = Gravity.CENTER
-            setTextColor(0xFFE3ECFF.toInt())
-            setPadding(0, 8, 0, 14)
+            letterSpacing = 0.015f
+            setTextColor(0xFFCCAFAB.toInt())
+            setPadding(0, dp(2), 0, dp(8))
+            setOnClickListener { requestMic() }
         }
-        root.addView(voiceStatus)
+        root.addView(voiceStatus, LinearLayout.LayoutParams(-1, -2))
+        root.addView(TextView(this).apply {
+            text = "வணக்கம் Owner"
+            textSize = 34f
+            gravity = Gravity.CENTER
+            letterSpacing = -0.025f
+            setTextColor(0xFFFEF3EF.toInt())
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            setPadding(0, 0, 0, dp(12))
+        }, LinearLayout.LayoutParams(-1, -2))
+
+        val chipScroll = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            setPadding(0, dp(3), dp(16), dp(10))
+        }
+        val chipRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        listOf("அறிவைத் தேடு", "ஒரு செய்தி எழுது", "இன்றைய செய்திகள்", "என் போனை கட்டுப்படுத்து").forEach { label ->
+            chipRow.addView(suggestionChip(label) {
+                message.setText(label)
+                sendMessage()
+            }, LinearLayout.LayoutParams(-2, dp(48)).apply { marginEnd = dp(10) })
+        }
+        chipScroll.addView(chipRow)
+        root.addView(chipScroll, LinearLayout.LayoutParams(-1, dp(62)))
+
+        val composer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(7), dp(7), dp(7))
+            background = rounded(0xFF1D0B0B.toInt(), 0xFF392B2A.toInt(), dp(30).toFloat(), dp(1))
+        }
+        composer.addView(smallComposerIcon("▧", "Camera") {
+            val camera = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+            if (camera.resolveActivity(packageManager) != null) startActivity(camera)
+            else toast("Camera app is unavailable.")
+        })
+        composer.addView(smallComposerIcon("⊙", "Quick actions") {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("கோபாலிடம் சொல்லுங்கள்")
+                .setItems(arrayOf("ஒரு app திற", "ஒருவருக்கு call செய்", "Timer அமை", "Battery status")) { _, which ->
+                    val prompts = listOf("WhatsApp திற", "Call contact name", "timer 5 minutes", "battery status")
+                    message.setText(prompts[which])
+                    sendMessage()
+                }.show()
+        })
+        message = EditText(this).apply {
+            hint = "கோபாலிடம் கேளுங்கள்"
+            textSize = 14f
+            singleLine = true
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+            setTextColor(0xFFFEF3EF.toInt())
+            setHintTextColor(0xFFCCAFAB.toInt())
+            setPadding(dp(5), 0, dp(4), 0)
+            background = null
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) {
+                    sendMessage()
+                    true
+                } else false
+            }
+        }
+        composer.addView(message, LinearLayout.LayoutParams(0, dp(56), 1f))
+        val mic = TextView(this).apply {
+            text = "●"
+            textSize = 23f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFFFF4F0.toInt())
+            contentDescription = "Speak to GOPALUH"
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFFF03B26.toInt(), 0xFFC7271B.toInt())
+            ).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+            elevation = dp(5).toFloat()
+            setOnClickListener { requestMic() }
+        }
+        composer.addView(mic, LinearLayout.LayoutParams(dp(58), dp(58)))
+        root.addView(composer, LinearLayout.LayoutParams(-1, dp(74)).apply {
+            topMargin = dp(4)
+            bottomMargin = dp(4)
+        })
+
         transcript = TextView(this).apply {
             text = "வணக்கம்! நான் கோபால்.\nமைக் பொத்தானை அழுத்திப் பேசுங்கள்."
-            textSize = 16f
-            setTextColor(0xFFEAF0FC.toInt())
-            setPadding(16, 16, 16, 16)
+            textSize = 15f
+            setTextColor(0xFFFEF3EF.toInt())
+            setPadding(dp(16), dp(16), dp(16), dp(16))
         }
-        val scroll = ScrollView(this).apply {
-            addView(transcript)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xFF141F34.toInt())
-                cornerRadius = 22f
-                setStroke(1, 0xFF263957.toInt())
-            }
-            isFillViewport = true
-        }
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = 4; bottomMargin = 12 })
-        val composer = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        message = field("கோபாலிடம் கேளுங்கள்...").apply {
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xFF17243A.toInt()); cornerRadius = 24f; setStroke(1, 0xFF30496D.toInt())
-            }
-            minHeight = 54
-        }
-        composer.addView(message, LinearLayout.LayoutParams(0, -2, 1f))
-        composer.addView(button("➤") { sendMessage() }, LinearLayout.LayoutParams(54, 52).apply { marginStart = 8 })
-        root.addView(composer)
-        root.addView(button("🎙  பேசுங்கள்") { requestMic() }.apply {
-            textSize = 16f
-            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF087BFF.toInt())
-        }, LinearLayout.LayoutParams(-1, 56).apply { topMargin = 10; bottomMargin = 8 })
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        actions.addView(button("Apps") { askAppName() }, LinearLayout.LayoutParams(0, 44, 1f))
-        actions.addView(button("Contacts") {
-            contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
-        }, LinearLayout.LayoutParams(0, 44, 1f))
-        actions.addView(button("Alerts") { showNotifications() }, LinearLayout.LayoutParams(0, 44, 1f))
-        root.addView(actions)
         setContentView(root)
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun rounded(fill: Int, stroke: Int, radius: Float, strokeWidth: Int) =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = radius
+            setStroke(strokeWidth, stroke)
+        }
+
+    private fun topIcon(glyph: String, label: String, action: () -> Unit) = TextView(this).apply {
+        text = glyph
+        textSize = 23f
+        gravity = Gravity.CENTER
+        setTextColor(0xFFFEF3EF.toInt())
+        contentDescription = label
+        background = rounded(0x221D0B0B, 0x00392B2A, dp(18).toFloat(), 0)
+        setOnClickListener { action() }
+        layoutParams = LinearLayout.LayoutParams(dp(42), dp(46)).apply { marginStart = dp(4) }
+    }
+
+    private fun suggestionChip(label: String, action: () -> Unit) = TextView(this).apply {
+        text = label
+        textSize = 12f
+        gravity = Gravity.CENTER
+        setPadding(dp(17), 0, dp(17), 0)
+        setTextColor(0xFFFEF3EF.toInt())
+        background = rounded(0x001D0B0B, 0xFF6B302B.toInt(), dp(26).toFloat(), dp(1))
+        setOnClickListener { action() }
+    }
+
+    private fun smallComposerIcon(glyph: String, label: String, action: () -> Unit) = TextView(this).apply {
+        text = glyph
+        textSize = 21f
+        gravity = Gravity.CENTER
+        setTextColor(0xFFCCAFAB.toInt())
+        contentDescription = label
+        setOnClickListener { action() }
+        layoutParams = LinearLayout.LayoutParams(dp(39), dp(48))
+    }
+
+    private inner class OrbArtworkView : android.view.View(this) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private val random = java.util.Random(27)
+        private val nodes = List(74) {
+            Triple(0.29f + random.nextFloat() * 0.42f, 0.29f + random.nextFloat() * 0.42f, 0.45f + random.nextFloat() * 1.6f)
+        }
+
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val cx = width / 2f
+            val cy = height / 2f
+            val density = resources.displayMetrics.density
+            val radius = minOf(width, height) * 0.43f
+            p.style = android.graphics.Paint.Style.STROKE
+            p.strokeWidth = 1.1f * density
+            p.strokeCap = android.graphics.Paint.Cap.ROUND
+            for (i in 0 until 100) {
+                val a = Math.PI * 2.0 * i / 100.0
+                val r1 = radius * 0.88f
+                val r2 = radius * if (i % 5 == 0) 0.96f else 0.92f
+                p.color = if (i % 5 == 0) 0x66FE2A1F else 0x33FE2A1F
+                canvas.drawLine(
+                    cx + kotlin.math.cos(a).toFloat() * r1,
+                    cy + kotlin.math.sin(a).toFloat() * r1,
+                    cx + kotlin.math.cos(a).toFloat() * r2,
+                    cy + kotlin.math.sin(a).toFloat() * r2, p
+                )
+            }
+
+            val blob = radius * 0.48f
+            p.style = android.graphics.Paint.Style.FILL
+            p.shader = android.graphics.RadialGradient(
+                cx - blob * 0.18f, cy - blob * 0.22f, blob * 1.3f,
+                intArrayOf(0x88FE2A1F.toInt(), 0x44C7271B, 0x001D0B0B),
+                floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(cx, cy, blob * 1.28f, p)
+            p.shader = null
+
+            val points = nodes.map { n -> Pair(cx + (n.first - 0.5f) * blob * 2.0f, cy + (n.second - 0.5f) * blob * 2.0f) }
+            p.style = android.graphics.Paint.Style.STROKE
+            p.strokeWidth = 0.65f * density
+            p.color = 0x55FE5A4F
+            for (i in points.indices) {
+                for (j in i + 1 until points.size) {
+                    val dx = points[i].first - points[j].first
+                    val dy = points[i].second - points[j].second
+                    if (dx * dx + dy * dy < blob * blob * 0.105f) {
+                        canvas.drawLine(points[i].first, points[i].second, points[j].first, points[j].second, p)
+                    }
+                }
+            }
+            p.style = android.graphics.Paint.Style.FILL
+            points.forEachIndexed { index, point ->
+                p.color = if (index % 7 == 0) 0xFFFF8A7D.toInt() else 0xCCFE2A1F.toInt()
+                canvas.drawCircle(point.first, point.second, nodes[index].third * density, p)
+            }
+            p.color = 0x66FE2A1F
+            p.style = android.graphics.Paint.Style.STROKE
+            p.strokeWidth = 1.2f * density
+            canvas.drawCircle(cx, cy, blob * 0.72f, p)
+        }
     }
 
     private fun showApiSettings() {
@@ -200,9 +385,11 @@ class MainActivity : ComponentActivity() {
 
     private fun field(hintText: String) = EditText(this).apply {
         hint = hintText
-        setHintTextColor(0xFF93A0B4.toInt())
-        setTextColor(0xFFFFFFFF.toInt())
-        setBackgroundColor(0xFF202C43.toInt())
+        setHintTextColor(0xFFCCAFAB.toInt())
+        setTextColor(0xFFFEF3EF.toInt())
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(0xFF1D0B0B.toInt()); cornerRadius = dp(14).toFloat(); setStroke(dp(1), 0xFF392B2A.toInt())
+        }
         setPadding(12, 8, 12, 8)
     }
 
@@ -215,7 +402,7 @@ class MainActivity : ComponentActivity() {
         setPadding(6, 4, 6, 4)
         minWidth = 0
         minHeight = 48
-        backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF0866D9.toInt())
+        backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF47110F.toInt())
         setOnClickListener { action() }
     }
 
