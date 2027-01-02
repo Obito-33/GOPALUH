@@ -21,8 +21,12 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 The app requires HTTPS and encrypts the bearer token using an AES-GCM key held by Android Keystore. The bearer token is only an access gate; it is not complete device pairing, token rotation, or per-device identity.
 
+## On-device voice commands
+
+The voice command bridge currently supports volume up/down, mute/unmute, battery status, Wi-Fi/Bluetooth/sound/display settings, English timer phrases such as `timer 5 minutes`, and English alarm phrases such as `alarm 7:30 pm`. Timers and alarms are handed to the phone's Clock app through Android's public AlarmClock intents. The app does not silently bypass Android confirmation or permission screens. App launching and contact dialing continue to use the existing native implementation.
+
 ## Features and limits
 
 Tamil speech recognition uses Android SpeechRecognizer when the user taps the microphone. Wake phrases (கோபால், கோபாலா, கோபாலு) are recognized within that one-shot utterance; continuous background wake-word listening is not implemented. The app can open apps by exact visible name, select a phone contact and hand the call to Android's dialer for user confirmation, open system settings, and show recent notifications after the user enables notification access in Android settings. Notification access is opt-in.
 
-The supplied OpenUltron archive contains a Tauri 2 Android project. This native companion is not a wholesale import of that project: its Kotlin Tauri plugins and Rust build tree still need a dedicated port/integration pass before claiming source-level integration. Preserve the archive's Apache-2.0 LICENSE and NOTICE if any of its files are reused.
+The supplied OpenUltron archive contains a Tauri 2 Android project. GOPALUH now includes a small native command bridge adapted from the safe Android command concepts in that source. It does not import or execute Ultron's Tauri plugins, Rust runtime, accessibility Pilot, QR pairing, or continuous voice loop. Preserve the archive's Apache-2.0 LICENSE and NOTICE if any original files are reused.
