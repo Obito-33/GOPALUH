@@ -6,9 +6,6 @@ import {
   Database,
   Info,
   Check,
-  Sun,
-  Moon,
-  Monitor,
   Download,
   Upload,
   Trash2,
@@ -18,7 +15,8 @@ import {
   Brain,
   RefreshCw,
 } from 'lucide-react';
-import { useAppStore, type ThemeMode } from '../lib/store';
+import { useAppStore } from '../lib/store';
+import { ThemeEditor } from '../components/ThemeEditor';
 import { authHeaders } from '../lib/api';
 import { deviceTimeZone, listTimeZones, resolveTimeZone, utcOffsetLabel } from '../lib/timezone';
 import {
@@ -294,12 +292,6 @@ export function MemoryStatusRow({
   );
 }
 
-const themeOptions: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
-];
-
 export function SettingsPage() {
   const settings = useAppStore((s) => s.settings);
   const timeZones = useMemo(listTimeZones, []);
@@ -526,29 +518,7 @@ export function SettingsPage() {
                 ))}
               </div>
             </SettingRow>
-            <SettingRow label="Theme" description="Choose how GOPALUH looks">
-              <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-bg-secondary)' }}>
-                {themeOptions.map((opt) => {
-                  const isActive = settings.theme === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      onClick={() => { updateSettings({ theme: opt.value }); showSaved(); }}
-                      aria-pressed={isActive}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer"
-                      style={{
-                        background: isActive ? 'var(--color-surface)' : 'transparent',
-                        color: isActive ? 'var(--color-text)' : 'var(--color-text-tertiary)',
-                        boxShadow: isActive ? 'var(--shadow-sm), inset 0 0 0 1px var(--color-border)' : 'none',
-                      }}
-                    >
-                      <opt.icon size={14} />
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </SettingRow>
+            <ThemeEditor />
             <SettingRow label="Font size">
               <select
                 value={settings.fontSize}

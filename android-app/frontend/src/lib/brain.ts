@@ -283,9 +283,9 @@ export async function warmGemma(link: PhoneLink): Promise<void> {
 }
 export const gemmaGet = (): Promise<void> => invoke('plugin:ultronbrain|gemmaget');
 export const gemmaDelete = (): Promise<void> => invoke('plugin:ultronbrain|gemmadelete');
-const REPO = 'https://github.com/codeWithNitish01/OpenUltron';
+const REPO = 'https://github.com/Obito-33/GOPALUH';
 /** The pages the web app opens itself; the same addresses as PAGES in BrainPlugin.kt. */
-const WEB_PAGES = { star: REPO, problem: `${REPO}/issues/new`, privacy: `${REPO}#privacy`, instagram: 'https://www.instagram.com/mrashwathama' };
+const WEB_PAGES = { star: REPO, problem: `${REPO}/issues/new`, privacy: `${REPO}/blob/main/android-app/PRIVACY.md`, instagram: 'https://www.instagram.com/mrashwathama' };
 export async function openKeyPage(page: Provider | 'star' | 'problem' | 'releases' | 'privacy' | 'credits' | 'instagram'): Promise<void> {
   if (!isTauri() && page in WEB_PAGES) window.open(WEB_PAGES[page as keyof typeof WEB_PAGES], '_blank', 'noopener');
   else await invoke('plugin:ultronbrain|open', { page });

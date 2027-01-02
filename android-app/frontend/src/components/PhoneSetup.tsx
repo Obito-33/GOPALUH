@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, KeyRound, Monitor, Smartphone, X } from 'lucide-react';
 import { cloudNames, copyPcKeys, errorText, forgetPaidPcKeys, FREE, gemmaDelete, gemmaGet, gemmaState, keyOwner, openKeyPage, pasteKey, pcKeys, tryKey, type GemmaState, type Paid, type Provider } from '../lib/brain';
 import type { PhoneLink } from '../lib/phone';
+import { GopaluhLogo } from './GopaluhLogo';
 
 export type SetupStep = 'start' | 'key' | 'gemma';
 const NAMES: Record<Provider, string> = { openrouter: 'OpenRouter', nvidia: 'NVIDIA', google: 'Google', claude: 'Claude', openai: 'OpenAI' };
@@ -39,6 +40,7 @@ export function PhoneSetup(p: { link: PhoneLink; step: SetupStep; onStep: (s: Se
         {step === 'start' ? <span /> : <button className="ph-ico" onClick={() => setStep('start')} aria-label="Back"><ArrowLeft size={24} /></button>}
         <button className="ph-ico" onClick={p.onClose} aria-label="Close setup"><X size={24} /></button>
       </header>
+      {step === 'start' && <div className="gopaluh-onboard-brand"><GopaluhLogo size={64} /><span>GOPALUH</span></div>}
       {step === 'start' && (
         <>
           <h2>How should I think?</h2>

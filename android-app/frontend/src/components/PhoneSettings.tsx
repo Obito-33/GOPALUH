@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
 import { onNativePhone, onWebPhone, speakNative, stopNative, type PhoneLink } from '../lib/phone';
@@ -8,6 +8,9 @@ import type { Settings } from '../pages/UltronPage';
 import { OtherAi, PhoneLinkSettings, WebLinkSettings } from './PhoneLink';
 import { GemmaStep, KeyStep, SETUP_CSS, useGemma } from './PhoneSetup';
 import { UpdateRow, type UpdateState } from './PhoneUpdate';
+import { ThemeEditor } from './ThemeEditor';
+import { GopaluhLogo } from './GopaluhLogo';
+import { PALETTES, savedTheme } from '../lib/theme';
 
 /**
  * Settings on the phone, laid out like Android's own: a short menu with the current value under
@@ -28,7 +31,7 @@ const TITLES: Record<SettingsPage, string> = {
   talk: 'Conversation',
   look: 'Look and theme',
   support: 'Support GOPALUH',
-  about: 'About and help',
+  about: 'About GOPALUH',
   help: 'What you can say',
   notes: 'What’s new',
 };
@@ -44,7 +47,7 @@ const LANGS: Record<Settings['lang'], string> = {
 };
 type LookId = Settings['orb'] | 'humanoid';
 const LOOKS: [LookId, string, string][] = [
-  ['neural', 'Neural orb', 'The red orb that reacts to everything. GOPALUH’s own'],
+  ['neural', 'Neural orb', 'The animated orb that reacts to everything'],
   ['classic', 'Web orb', 'A glowing web. Lighter, for older phones'],
   ['humanoid', 'Humanoid', 'The hologram, full screen'],
 ];
@@ -101,6 +104,7 @@ export function PhoneSettings(p: Props) {
   const found = p.updates.update?.version;
   const male = s.kokoroVoice[1] === 'm';
   const voiceName = !p.linked || s.engine !== 'browser' ? (male ? 'Male' : 'Female') : 'Phone voice';
+  const themeName = Object.entries(PALETTES).find(([, value]) => value.toUpperCase() === savedTheme().primary.toUpperCase())?.[0] ?? 'Custom';
 
   return (
     <aside ref={body} className="jv-drawer ps" role="dialog" aria-modal="true" aria-labelledby="ps-title">
@@ -119,11 +123,11 @@ export function PhoneSettings(p: Props) {
             <Card>
               <Row icon={AudioLines} name="Voice and language" now={`${voiceName}, ${LANGS[s.lang]}`} onClick={() => go('voice')} />
               <Row icon={MessageSquareText} name="Conversation" now={`${s.replyStyle === 'short' ? 'Short' : 'Detailed'} replies${s.callMe ? `, calls you ${s.callMe}` : ''}`} onClick={() => go('talk')} />
-              <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${p.accents[s.accent].label}`} onClick={() => go('look')} />
+              <Row icon={Palette} name="Look and theme" now={`${LOOKS.find(([l]) => l === lookOf(s))?.[1]}, ${themeName}`} onClick={() => go('look')} />
             </Card>
             <Card>
               <Row icon={Heart} name="Support GOPALUH" now={p.supporter ? `Thank you, ${p.supporter.who}` : 'GOPALUH is free. Help keep it going'} onClick={() => go('support')} />
-              <Row icon={CircleHelp} name="About and help" now={web ? 'What you can say, privacy, source code' : found ? `Version ${found} is ready for you` : `Version ${version}`} dot={!!found} onClick={() => go('about')} />
+              <Row icon={CircleHelp} name="About GOPALUH" now={web ? 'What you can say, privacy, source code' : found ? `Version ${found} is ready for you` : `Version ${version}`} dot={!!found} onClick={() => go('about')} />
             </Card>
           </>
         )}
@@ -240,14 +244,7 @@ export function PhoneSettings(p: Props) {
               </Card>
             </fieldset>
             {!web && <p className="jv-hint">GOPALUH opens with this one. Say “humanoid mode” or “orb mode”, or tap the figure at the top, to change it for now.</p>}
-            <fieldset>
-              <legend>Colour <output>{p.accents[s.accent].label}</output></legend>
-              <div className="jv-swatches">
-                {(Object.keys(p.accents) as Settings['accent'][]).map((k) => (
-                  <button key={k} className={s.accent === k ? 'on' : ''} style={{ '--sw': p.accents[k].c } as CSSProperties} onClick={() => update({ accent: k })} aria-label={p.accents[k].label} aria-pressed={s.accent === k} />
-                ))}
-              </div>
-            </fieldset>
+            <ThemeEditor />
           </>
         )}
 
@@ -255,14 +252,16 @@ export function PhoneSettings(p: Props) {
 
         {page === 'about' && (
           <>
+            <div className="gopaluh-about"><GopaluhLogo size={76} /><h3>GOPALUH</h3><p>Your Personal AI Assistant</p><p>Built by Jesus Tyson</p><small>Version {version}</small></div>
             {!web && <UpdateRow s={p.updates} />}
             <Card>
               {!web && <Row name="What’s new" now="What changed in each version" onClick={() => go('notes')} />}
               <Row name="What you can say" now="Examples for everything GOPALUH does" onClick={() => go('help')} />
             </Card>
-            <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['star', 'Source code', 'Open source, by Nitish and contributors']]} />
+            <Links from={[['problem', 'Report a problem', 'Opens GitHub. Never post your AI keys'], ['privacy', 'Privacy', 'What leaves your phone, and where it goes'], ['star', 'Source code', 'Open-source project and contributors']]} />
             <h3>Credits</h3>
-            <Links from={[['instagram', 'Made by Nitish', '@mrashwathama on Instagram'], ...(web ? [] : [['credits', 'Open projects', 'What Pilot builds on'] as ['credits', string, string]])]} />
+            <p>GOPALUH builds on open-source software. Original project contributors retain their credits and licenses.</p>
+            <Links from={web ? [] : [['credits', 'Open-source credits', 'Third-party projects and licenses']]} />
             <Reset onReset={p.onReset} />
           </>
         )}

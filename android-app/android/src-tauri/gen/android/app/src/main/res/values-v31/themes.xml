@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ultron_phone" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">#07111F</item>
+        <item name="android:windowSplashScreenBackground">#07111F</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

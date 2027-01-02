@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GopaluhLogo } from '../components/GopaluhLogo';
+import { activeTheme } from '../lib/theme';
+import { ThemeEditor } from '../components/ThemeEditor';
 import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
@@ -47,7 +50,7 @@ import type { ErrorReportInput } from '../lib/errorReport';
  * neural orb (WebGL, lib/neuralOrb.ts), with the classic canvas web as fallback.
  */
 
-const REPO = 'github.com/codeWithNitish01/OpenUltron';
+const REPO = 'github.com/Obito-33/GOPALUH';
 const INSTAGRAM = 'mrashwathama';
 
 type Phase = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -55,7 +58,7 @@ type Look = 'orb' | 'humanoid';
 type Line = { role: 'user' | 'ultron' | 'system'; text: string; meta?: string };
 
 const ACCENTS = {
-  ultron: { label: 'GOPALUH red', c: '#ff2a1f' },
+  ultron: { label: 'Electric blue', c: '#168BFF' },
   neon: { label: 'Neon blue', c: '#2f9bff' },
   arc: { label: 'Arc cyan', c: '#3ee6ff' },
   crimson: { label: 'Crimson', c: '#ff4d5e' },
@@ -111,7 +114,7 @@ const DEFAULTS: Settings = {
   model: 'ultron-free',
   replyStyle: 'short',
   callMe: 'sir',
-  creator: '',
+  creator: 'Jesus Tyson',
   autoListen: false,
   wakeWord: false,
   sensitivity: 3,
@@ -1878,7 +1881,7 @@ export function UltronPage() {
           listen: tour ? tour.listen : p === 'listening' ? lvl : 0,
           sinceWake: tour ? tour.sinceWake : (t - o.wakeAt) / 1000,
           sinceDone: tour ? tour.sinceDone : (t - o.doneAt) / 1000,
-          accent: ACCENTS[settingsRef.current.accent].c,
+          accent: activeTheme().primary,
         });
         return;
       }
@@ -1886,7 +1889,7 @@ export function UltronPage() {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, size, size);
       const c = size / 2;
-      const col = ACCENTS[settingsRef.current.accent].c;
+      const col = activeTheme().primary;
 
       // GOPALUH's mind: synapses fire on each change of state, with the voice, and nonstop while thinking
       if (p !== lastPhase) {
@@ -1912,7 +1915,7 @@ export function UltronPage() {
   }, [finishUtterance, stopEars, transcribe, settings.orb, orbRun]);
 
   // ------------------------------------------------------------------- view
-  const accent = ACCENTS[settings.accent].c;
+  const accent = 'var(--gopaluh-primary-ink)';
   const listening = (!!streamRef.current || phoneEarsRef.current) && phase !== 'idle';
   const statusText = {
     idle: 'Standby',
@@ -1957,9 +1960,10 @@ export function UltronPage() {
       <div className="jv-grid" aria-hidden />
       {/* Credit on every launch and in every screen recording */}
       <div className="jv-splash" aria-hidden>
-        <div className="jv-brand">U·L·T·R·O·N</div>
-        <div className="jv-sub">Open GOPALUH · by Nitish</div>
-        <div className="jv-sub jv-url">{REPO}</div>
+        <GopaluhLogo size={112} className="gopaluh-splash-logo" />
+        <div className="jv-brand">GOPALUH</div>
+        <div className="jv-sub">AI Assistant</div>
+        <div className="jv-sub">Built by Jesus Tyson</div>
       </div>
 
       {onPhone() ? (
@@ -2030,12 +2034,12 @@ export function UltronPage() {
       <>
       <header className="jv-top">
         <div>
-          <div className="jv-brand">U·L·T·R·O·N</div>
+          <div className="jv-brand gopaluh-header"><GopaluhLogo size={36} /> GOPALUH</div>
           <div className="jv-sub">
             {link === 'pc' ? 'Neural interface · online' : link === 'synced' ? 'Phone · linked to PC' : 'Phone · standalone'}
           </div>
           <a className="jv-credit" href={`https://${REPO}`} target="_blank" rel="noopener noreferrer">
-            Open GOPALUH · {REPO}
+            Built by Jesus Tyson
           </a>
           {brain && (
             <div className="jv-deps" aria-label="Connections" title={healthTitle(brain)}>
@@ -2486,21 +2490,7 @@ export function UltronPage() {
               </fieldset>
             )}
 
-            <fieldset>
-              <legend>Theme</legend>
-              <div className="jv-swatches">
-                {(Object.keys(ACCENTS) as Accent[]).map((k) => (
-                  <button
-                    key={k}
-                    className={settings.accent === k ? 'on' : ''}
-                    style={{ '--sw': ACCENTS[k].c } as React.CSSProperties}
-                    onClick={() => update({ accent: k })}
-                    aria-label={ACCENTS[k].label}
-                    aria-pressed={settings.accent === k}
-                  />
-                ))}
-              </div>
-            </fieldset>
+            <ThemeEditor />
 
             <label>
               <span>Look</span>
@@ -2759,11 +2749,11 @@ export function UltronPage() {
             <fieldset>
               <legend>Credits</legend>
               <p className="jv-hint">
-                Made by Nitish: <Instagram />
+                Built by Jesus Tyson
               </p>
               <p className="jv-hint">
-                Built on OpenJarvis and other open projects:{' '}
-                <a href={`https://${REPO}#credits-openjarvis`} target="_blank" rel="noopener noreferrer">
+                Built on open-source projects:{' '}
+                <a href={`https://${REPO}/blob/main/NOTICE`} target="_blank" rel="noopener noreferrer">
                   see them all
                 </a>
               </p>
@@ -2912,7 +2902,7 @@ const CSS = `
 @media(max-width:720px){.jv-panel.jv-bill{padding:16px 18px}.jv-bill-ask{gap:10px}.jv-bill .jv-bill-ask h2{font-size:21px}.jv-bill-ask p{font-size:13.5px}.jv-treat{gap:12px;padding-right:0}.jv-treat svg{width:72px;height:69px}.jv-pay{gap:12px}.jv-pay>div{gap:7px}.jv-bill-ask img{width:116px;height:116px}.jv-bill-free{gap:8px;padding-top:10px}.jv-bill .jv-bill-free .jv-reset{padding:0 11px;font-size:12px}}
 .jv-bill-foot{position:sticky;bottom:-16px;margin:12px -18px -16px;padding:10px 18px 14px;background:linear-gradient(#0000,#170808 22%)}.jv-bill-foot .ph-start{width:100%;margin:0}
 .jv-pair code{user-select:all;word-break:break-all;color:var(--acc)}
-.jv-splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);pointer-events:none;animation:jv-splash 2.6s ease forwards}
+.jv-splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);pointer-events:none;animation:jv-splash 1.6s ease forwards}
 .jv-splash .jv-brand{font-size:34px}
 .jv-splash .jv-url{text-transform:none;letter-spacing:.1em}
 @keyframes jv-splash{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}

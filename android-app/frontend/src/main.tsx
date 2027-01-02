@@ -10,7 +10,9 @@ import { initApiBase } from './lib/api';
 import { onPhone } from './lib/phone';
 import { initAnalytics } from './lib/analytics';
 import { installConsoleCapture } from './lib/errorReport';
+import { initTheme } from './lib/theme';
 import './index.css';
+import './styles/gopaluh-theme.css';
 
 installConsoleCapture();
 
@@ -30,6 +32,7 @@ function applyTheme() {
 }
 
 applyTheme();
+initTheme();
 
 // Fetch the API base URL from the Tauri backend before rendering.
 // This ensures ULTRON_PORT is defined in one place (the Rust backend).

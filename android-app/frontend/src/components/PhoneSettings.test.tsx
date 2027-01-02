@@ -28,11 +28,11 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => kept.set(k, v), removeItem: (k: string) => kept.delete(k) });
 });
 
-it('lists every topic with its value now, About and help last', () => {
+it('lists every topic with its value now, About GOPALUH last', () => {
   const menu = html('menu');
   const names = [...menu.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1]);
-  expect(names).toEqual(['AI and keys', 'Your PC', 'Voice and language', 'Conversation', 'Look and theme', 'Support GOPALUH', 'About and help']);
-  for (const now of ['Add a free key', 'Female, English (India)', 'Short replies, calls you sir', 'Neural orb, GOPALUH red', 'Version 1.0.6']) expect(menu).toContain(now);
+  expect(names).toEqual(['AI and keys', 'Your PC', 'Voice and language', 'Conversation', 'Look and theme', 'Support GOPALUH', 'About GOPALUH']);
+  for (const now of ['Add a free key', 'Female, English (India)', 'Short replies, calls you sir', 'Neural orb, Blue', 'Version 1.0.6']) expect(menu).toContain(now);
 });
 
 it('marks About and help when a new version is out', () => {
@@ -52,9 +52,9 @@ it('keeps every setting reachable', () => {
     ['voice', ['Voice engine', 'Emma'], linked],
     ['talk', ['Replies', 'GOPALUH calls you', 'Who made it']],
     ['talk', ['ADHD mode'], linked],
-    ['look', ['Neural orb', 'Web orb', 'Humanoid', 'aria-label="Violet"']],
+    ['look', ['Neural orb', 'Web orb', 'Humanoid', 'Theme customization', 'aria-label="Blue"', 'aria-label="Pink"', 'Apply theme']],
     ['support', ['Supporter key', 'Support GOPALUH']],
-    ['about', ['Check for updates', 'What’s new', 'What you can say', 'Report a problem', 'Privacy', 'Source code', 'Credits', '@mrashwathama on Instagram', 'Open projects', 'Reset settings']],
+    ['about', ['Check for updates', 'What’s new', 'What you can say', 'Report a problem', 'Privacy', 'Source code', 'Credits', 'Built by Jesus Tyson', 'Open-source credits', 'Reset settings']],
     ['notes', NOTES.map((n) => `Version ${n.version}`)],
   ];
   for (const [page, texts, more] of on) for (const t of texts) expect(html(page, more), page).toContain(t);

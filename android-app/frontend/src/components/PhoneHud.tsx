@@ -6,6 +6,7 @@ import { MAIN, type Chats } from '../lib/chats';
 import { onNativePhone } from '../lib/phone';
 import { allowPilot } from '../lib/pilot';
 import { lessons, unlearn, type Lesson } from '../lib/teach';
+import { GopaluhLogo } from './GopaluhLogo';
 
 /**
  * The phone's face: one living core, one line of large text, one glass dock in thumb
@@ -154,9 +155,12 @@ export function PhoneHud(p: Parameters<typeof ChatBar>[0] & {
       <div className="ph-aura" aria-hidden />
 
       <header className="ph-top">
-        <div className="ph-id">
+        <div className="ph-id gopaluh-header">
+          <GopaluhLogo size={38} />
+          <div>
           <b>GOPALUH</b>
           <span className={p.linked ? 'on' : ''}>{p.linked ? 'Linked to your PC' : native ? 'Standalone' : 'Not linked'}</span>
+          </div>
         </div>
         {native && (
           <button className="ph-ico" onClick={p.onLook} aria-label={p.look === 'orb' ? 'Show the humanoid' : 'Show the orb'}>
