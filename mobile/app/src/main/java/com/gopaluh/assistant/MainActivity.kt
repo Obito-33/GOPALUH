@@ -196,10 +196,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val prefix = wake.firstOrNull { lower.startsWith("$it ") }
                     val query = if (prefix == null) said else said.drop(prefix.length).trim()
-                    if (query.isNotBlank()) {
-                        message.setText(query)
-                        sendMessage()
-                    }
+                    if (query.isNotBlank()) handleSpokenCommand(query)
                 }
                 override fun onPartialResults(partialResults: Bundle?) {}
                 override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -212,6 +209,36 @@ class MainActivity : ComponentActivity() {
             }
             sr.startListening(intent)
         }
+    }
+
+    private fun handleSpokenCommand(command: String) {
+        val lower = command.lowercase(Locale.ROOT).trim()
+        val openPrefix = listOf("open ", "திற ")
+        val callPrefix = listOf("call ", "அழை ")
+        val open = openPrefix.firstOrNull { lower.startsWith(it) }
+        if (open != null) {
+            openApp(command.drop(open.length).trim())
+            return
+        }
+        val call = callPrefix.firstOrNull { lower.startsWith(it) }
+        if (call != null) {
+            val name = command.drop(call.length).trim()
+            val uri = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(name))
+            val number = contentResolver.query(
+                uri,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                null, null, null
+            )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+            if (number.isNullOrBlank()) toast("Contact not found: $name")
+            else startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
+            return
+        }
+        if (lower == "settings" || lower == "அமைப்புகள்") {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+            return
+        }
+        message.setText(command)
+        sendMessage()
     }
 
     private fun askAppName() {
