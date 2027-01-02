@@ -36,7 +36,6 @@ export type PhoneLink = {
   paid: Paid | ''; // the one paid AI you switched on, if any
   off: Provider[]; // free ones you switched off
   gemmaFirst: boolean;
-  backendVoice?: boolean; // use the GOPALUH backend's Tamil voice
 };
 
 const LINK = 'ultron.phone';
@@ -222,15 +221,6 @@ export async function speakNative(text: string, lang: string, male: boolean, rat
     if (generation !== nativeSpeechGeneration) return;
     await invoke('plugin:ultronvoice|speak', { text: chunk, lang, male, rate });
   }
-}
-
-export async function synthesizeBackendVoice(text: string, link = loadLink()): Promise<Blob> {
-  const root = link.cloudBase.replace(/\/+$/, '').replace(/\/v1$/, '');
-  const result = await invoke<{ audio: string }>('plugin:ultronvoice|synthesize', {
-    text, url: `${root}/api/voice/speak`, token: link.cloudKey,
-  });
-  const bytes = Uint8Array.from(atob(result.audio), (c) => c.charCodeAt(0));
-  return new Blob([bytes], { type: 'audio/wav' });
 }
 
 export function stopNative(): void {

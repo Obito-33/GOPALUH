@@ -155,10 +155,6 @@ export function OtherAi({ link, onChange, onSave }: { link: PhoneLink; onChange:
         API address
         <input {...field('cloudBase')} autoCapitalize="none" />
       </label>
-      <label className="ps-row">
-        <span><b>GOPALUH Tamil voice</b><small>Use the backend’s local Piper voice at this address.</small></span>
-        <input type="checkbox" checked={!!link.backendVoice} onChange={(e) => (setSaved(false), onChange({ ...link, backendVoice: e.target.checked }))} />
-      </label>
       <button className="jv-reset jv-go" onClick={() => (onSave(link), setSaved(true))}>Save</button>
       <p className="jv-hint" role="status">
         {saved ? 'Saved. ' : ''}It may cost you, so it stays off until you switch it on under AI and keys.

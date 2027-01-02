@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
-import { loadLink, onNativePhone, onWebPhone, speakNative, stopNative, synthesizeBackendVoice, type PhoneLink } from '../lib/phone';
+import { onNativePhone, onWebPhone, speakNative, stopNative, type PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
 import type { License } from '../lib/license';
 import type { Settings } from '../pages/UltronPage';
@@ -297,24 +297,15 @@ function VoiceSample({ lang, male, rate }: { lang: string; male: boolean; rate: 
   const [status, setStatus] = useState('');
   const generation = useRef(0);
   const playing = useRef(false);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const stop = () => {
-    stopNative();
-    if (audio.current) {
-      audio.current.pause();
-      audio.current.dispatchEvent(new Event('ended'));
-      audio.current = null;
-    }
-  };
   useEffect(() => () => {
     generation.current++;
-    if (playing.current) stop();
+    if (playing.current) stopNative();
   }, []);
   const toggle = async () => {
     const mine = ++generation.current;
     if (playing.current) {
       playing.current = false;
-      stop();
+      stopNative();
       setStatus('Stopped');
       return;
     }
@@ -322,25 +313,7 @@ function VoiceSample({ lang, male, rate }: { lang: string; male: boolean; rate: 
     setStatus('Playing sample…');
     try {
       const text = lang === 'ta-IN' ? 'வணக்கம்! எப்படி இருக்கீங்க? Settings-ல voice speed மாத்திப் பாருங்க.' : 'Hello! This is your voice sample.';
-      const link = loadLink();
-      if (lang === 'ta-IN' && link.backendVoice) {
-        const wav = await synthesizeBackendVoice(text, link);
-        if (mine !== generation.current) return;
-        const url = URL.createObjectURL(wav);
-        try {
-          const player = new Audio(url);
-          player.playbackRate = rate;
-          audio.current = player;
-          await new Promise<void>((resolve, reject) => {
-            player.onended = () => resolve();
-            player.onerror = () => reject(new Error('Audio playback failed'));
-            void player.play().catch(reject);
-          });
-        } finally {
-          audio.current = null;
-          URL.revokeObjectURL(url);
-        }
-      } else await speakNative(text, lang === 'ta-IN' ? lang : 'en-IN', male, rate);
+      await speakNative(text, lang === 'ta-IN' ? lang : 'en-IN', male, rate);
       if (mine === generation.current) setStatus('Sample finished');
     } catch (error) {
       if (mine === generation.current) setStatus(errorText(error));
