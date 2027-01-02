@@ -54,65 +54,125 @@ class MainActivity : ComponentActivity() {
         else if (!granted) toast("Contacts permission is required for voice contact lookup.")
     }
 
+    private lateinit var voiceOrb: TextView
+    private lateinit var voiceStatus: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) tts?.language = Locale("ta", "IN")
+            if (status == TextToSpeech.SUCCESS) {
+                val voices = tts?.voices.orEmpty()
+                val maleTamil = voices.firstOrNull { v ->
+                    v.locale.language == "ta" && listOf("male", "man", "masculine").any { v.name.contains(it, true) }
+                }
+                val tamilVoice = maleTamil ?: voices.firstOrNull { it.locale.language == "ta" }
+                if (tamilVoice != null) tts?.voice = tamilVoice else tts?.language = Locale("ta", "IN")
+                tts?.setSpeechRate(0.94f)
+                tts?.setPitch(0.88f)
+            }
         }
-        window.statusBarColor = 0xFF0B1020.toInt()
-        window.navigationBarColor = 0xFF0B1020.toInt()
+        window.statusBarColor = 0xFF080E1D.toInt()
+        window.navigationBarColor = 0xFF080E1D.toInt()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 22, 18, 14)
-            setBackgroundColor(0xFF0B1020.toInt())
+            setPadding(20, 18, 20, 14)
+            setBackgroundColor(0xFF080E1D.toInt())
         }
-        val heading = TextView(this).apply {
-            text = "GOPALUH\nஉங்கள் தமிழ் AI உதவியாளர்"
-            textSize = 23f
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val brand = TextView(this).apply {
+            text = "GOPALUH"
+            textSize = 25f
+            letterSpacing = 0.12f
+            setTextColor(0xFFEAF2FF.toInt())
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }
+        top.addView(brand, LinearLayout.LayoutParams(0, 52, 1f))
+        top.addView(button("⚙") { showApiSettings() }, LinearLayout.LayoutParams(52, 48))
+        root.addView(top)
+        root.addView(TextView(this).apply {
+            text = "உங்கள் தமிழ் AI உதவியாளர்"
+            textSize = 15f
             gravity = Gravity.CENTER
-            setTextColor(0xFF9CCBFF.toInt())
-            setPadding(0, 0, 0, 12)
+            setTextColor(0xFF9CB8E8.toInt())
+            setPadding(0, 2, 0, 10)
+        })
+        val orbWrap = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, 12, 0, 8) }
+        voiceOrb = TextView(this).apply {
+            text = "G"
+            textSize = 48f
+            gravity = Gravity.CENTER
+            setTextColor(0xFFFFFFFF.toInt())
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF397FEA.toInt(), 0xFF7048D8.toInt())
+            ).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
+            elevation = 14f
         }
-        transcript = TextView(this).apply {
-            text = "கோபால் தயாராக இருக்கிறேன்.\nமைக் அழுத்திப் பேசுங்கள்."
+        orbWrap.addView(voiceOrb, LinearLayout.LayoutParams(144, 144))
+        root.addView(orbWrap)
+        voiceStatus = TextView(this).apply {
+            text = "கோபால் தயாராக இருக்கிறேன்"
             textSize = 16f
-            setTextColor(0xFFF3F6FC.toInt())
-            setPadding(14, 16, 14, 16)
+            gravity = Gravity.CENTER
+            setTextColor(0xFFE3ECFF.toInt())
+            setPadding(0, 8, 0, 14)
+        }
+        root.addView(voiceStatus)
+        transcript = TextView(this).apply {
+            text = "வணக்கம்! நான் கோபால்.\nமைக் பொத்தானை அழுத்திப் பேசுங்கள்."
+            textSize = 16f
+            setTextColor(0xFFEAF0FC.toInt())
+            setPadding(16, 16, 16, 16)
         }
         val scroll = ScrollView(this).apply {
             addView(transcript)
-            setBackgroundColor(0xFF182238.toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF141F34.toInt())
+                cornerRadius = 22f
+                setStroke(1, 0xFF263957.toInt())
+            }
+            isFillViewport = true
         }
-        message = field("செய்தி எழுதுங்கள்...")
-        endpoint = field("GOPALUH backend HTTPS URL").apply { setText(prefs.getString("endpoint", "")) }
-        token = field("API bearer token (if enabled)").apply { inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD; setText(SecureTokenStore.read(this@MainActivity)) }
-        root.addView(heading)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(message, lp(-1, -2, 0, 10, 0, 6))
-        root.addView(buttonRow(button("Send") { sendMessage() }, button("🎙 Speak") { requestMic() }))
-        val connectionHint = TextView(this).apply {
-            text = "AI Chat பயன்படுத்த backend HTTPS URL மற்றும் token அமைத்து Save API அழுத்துங்கள்."
-            textSize = 12f
-            setTextColor(0xFFB9C8DD.toInt())
-            setPadding(4, 8, 4, 4)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = 4; bottomMargin = 12 })
+        val composer = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        message = field("கோபாலிடம் கேளுங்கள்...").apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF17243A.toInt()); cornerRadius = 24f; setStroke(1, 0xFF30496D.toInt())
+            }
+            minHeight = 54
         }
-        root.addView(connectionHint)
-        root.addView(endpoint, lp(-1, -2, 0, 4, 0, 4))
-        root.addView(token, lp(-1, -2, 0, 0, 0, 4))
-        root.addView(buttonRow(
-            button("Save API") { saveApi() },
-            button("Health") { checkHealth() },
-            button("Notifications") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-        ))
-        root.addView(buttonRow(
-            button("Open app") { askAppName() },
-            button("Call contact") { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) }
-        ), lp(-1, -2, 0, 6, 0, 0))
-        root.addView(buttonRow(
-            button("Read alerts") { showNotifications() },
-            button("Settings") { startActivity(Intent(Settings.ACTION_SETTINGS)) }
-        ), lp(-1, -2, 0, 4, 0, 0))
+        composer.addView(message, LinearLayout.LayoutParams(0, -2, 1f))
+        composer.addView(button("➤") { sendMessage() }, LinearLayout.LayoutParams(54, 52).apply { marginStart = 8 })
+        root.addView(composer)
+        root.addView(button("🎙  பேசுங்கள்") { requestMic() }.apply {
+            textSize = 16f
+            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF3478E5.toInt())
+        }, LinearLayout.LayoutParams(-1, 56).apply { topMargin = 10; bottomMargin = 8 })
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        actions.addView(button("Apps") { askAppName() }, LinearLayout.LayoutParams(0, 44, 1f))
+        actions.addView(button("Contacts") {
+            contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+        }, LinearLayout.LayoutParams(0, 44, 1f))
+        actions.addView(button("Alerts") { showNotifications() }, LinearLayout.LayoutParams(0, 44, 1f))
+        root.addView(actions)
         setContentView(root)
+    }
+
+    private fun showApiSettings() {
+        endpoint = field("GOPALUH backend HTTPS URL").apply { setText(prefs.getString("endpoint", "")) }
+        token = field("API bearer token (if enabled)").apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setText(SecureTokenStore.read(this@MainActivity))
+        }
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(8, 4, 8, 0)
+            addView(endpoint, lp(-1, -2, 0, 4, 0, 8))
+            addView(token, lp(-1, -2, 0, 0, 0, 8))
+            addView(buttonRow(button("Save API") { saveApi() }, button("Health") { checkHealth() }))
+            addView(button("Notification access") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) })
+        }
+        android.app.AlertDialog.Builder(this).setTitle("GOPALUH settings").setView(panel).setNegativeButton("Close", null).show()
     }
 
     private fun field(hintText: String) = EditText(this).apply {
@@ -147,7 +207,12 @@ class MainActivity : ComponentActivity() {
     private fun append(who: String, text: String, speak: Boolean = false) {
         runOnUiThread {
             transcript.append("\n\n$who: $text")
-            if (speak) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gopaluh-answer")
+            if (speak) {
+                voiceStatus.text = "கோபால் பேசுகிறார்..."
+                voiceOrb.text = "♪"
+                tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gopaluh-answer")
+            }
+            transcript.post { (transcript.parent as? ScrollView)?.fullScroll(ScrollView.FOCUS_DOWN) }
         }
     }
 
@@ -201,12 +266,12 @@ class MainActivity : ComponentActivity() {
         recognizer?.destroy()
         recognizer = SpeechRecognizer.createSpeechRecognizer(this).also { sr ->
             sr.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) { toast("கேட்கிறேன்...") }
+                override fun onReadyForSpeech(params: Bundle?) { voiceStatus.text = "கேட்கிறேன்... பேசுங்கள்"; voiceOrb.text = "●"; toast("கேட்கிறேன்...") }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {}
-                override fun onError(error: Int) { toast("Voice recognition error: $error") }
+                override fun onError(error: Int) { voiceStatus.text = "கோபால் தயாராக இருக்கிறேன்"; voiceOrb.text = "G"; toast("Voice recognition error: $error") }
                 override fun onResults(results: Bundle?) {
                     val said = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
                     if (said.isBlank()) return
