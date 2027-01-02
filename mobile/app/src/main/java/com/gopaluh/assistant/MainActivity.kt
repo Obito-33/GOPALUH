@@ -2,6 +2,7 @@ package com.gopaluh.assistant
 
 import android.Manifest
 import android.content.Intent
+import android.provider.ContactsContract
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
@@ -35,6 +36,16 @@ class MainActivity : ComponentActivity() {
 
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) listenOnce() else toast("Microphone permission is required for voice input.")
+    }
+    private val contactPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data
+        if (result.resultCode == RESULT_OK && uri != null) {
+            val number = contentResolver.query(uri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+            if (!number.isNullOrBlank()) startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
+            else toast("Selected contact has no phone number.")
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,7 +93,8 @@ class MainActivity : ComponentActivity() {
         ))
         root.addView(buttonRow(
             button("Open app") { askAppName() },
-            button("Call") { askPhoneNumber() },
+            button("Call contact") { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) },
+            button("Read alerts") { showNotifications() },
             button("Settings") { startActivity(Intent(Settings.ACTION_SETTINGS)) }
         ))
         setContentView(root)
@@ -219,15 +231,17 @@ class MainActivity : ComponentActivity() {
         if (launch == null) toast("App not found: $name") else startActivity(launch)
     }
 
-    private fun askPhoneNumber() {
-        val number = EditText(this).apply { hint = "Phone number" }
-        android.app.AlertDialog.Builder(this).setTitle("Call using dialer").setView(number)
-            .setPositiveButton("Continue") { _, _ ->
-                val value = number.text.toString().trim()
-                if (value.matches(Regex("""\+?[0-9 ()-]{3,20}"""))) {
-                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(value))))
-                } else toast("Enter a valid phone number.")
-            }.setNegativeButton("Cancel", null).show()
+    private fun showNotifications() {
+        val items = getSharedPreferences("gopaluh_notifications", MODE_PRIVATE)
+            .getString("items", "").orEmpty()
+        val readable = items.lines().filter { it.isNotBlank() }.joinToString("\\n\\n") { line ->
+            val parts = line.split("|", limit = 4)
+            if (parts.size == 4) "${parts[2]}\\n${parts[3]}\\nApp: ${parts[1]}" else line
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Recent notifications")
+            .setMessage(readable.ifBlank { "No notifications stored yet. Enable GOPALUH in Android Notification Access settings." })
+            .setPositiveButton("OK", null).show()
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
