@@ -11,7 +11,8 @@ GOPALUH is an existing native Kotlin companion for its FastAPI backend. Replacin
 - Kept the existing FastAPI backend and native Android application.
 - Added a native `DeviceCommandHandler` and routed recognized voice commands through it before sending general chat to the backend.
 - Added on-device volume up/down, mute/unmute, battery status, and Wi-Fi/Bluetooth/sound/display settings commands.
-- Added English timer and alarm command parsing. Android Clock handles the actual alarm/timer through public intents.
+- Added English and Tamil timer/alarm command parsing. Android Clock handles the actual alarm/timer through public intents.
+- Added Tamil/English app-launch phrase handling and high-contrast Android button styling.
 - Preserved existing app launch, contact picker/dialer handoff, one-shot Tamil speech recognition, Tamil TTS, encrypted API token storage, and optional notification access.
 - Documented the exact current feature boundaries in `mobile/README.md`.
 
@@ -33,7 +34,7 @@ The previously recorded Android workflow run `53270748635` succeeded and uploade
 ## Remaining work
 
 - Integrate and rebrand the Tauri/Rust runtime only if the architecture is deliberately migrated; do not mix its generated Android project into the native Kotlin app without a tested migration.
-- Add robust Tamil natural-language parsing for timer/alarm and broader device actions.
+- Expand Tamil natural-language parsing beyond the currently supported command patterns and add automated command tests.
 - Implement explicit, user-approved device pairing and credential rotation.
 - If accessibility automation is added, implement a visible foreground enable/disable flow, narrow allowlisted actions, confirmation for consequential actions, and an immediate stop control.
 - Implement an actual persistent wake-word design only with a foreground service, visible notification, battery/privacy disclosures, and tested device-specific behavior.
