@@ -41,15 +41,16 @@ jobs:
       - name: Build ARM64 debug APK
         working-directory: android-app/android
         run: ../frontend/node_modules/.bin/tauri android build --debug --target aarch64 --apk --ci
-      - name: Run Android unit tests
-        working-directory: android-app/android/src-tauri/gen/android
-        run: bash ./gradlew testArm64DebugUnitTest --no-daemon
-      - name: Run Android lint
-        working-directory: android-app/android/src-tauri/gen/android
-        run: bash ./gradlew lintArm64Debug --no-daemon
-        continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
           name: gopaluh-hud-arm64-debug
           path: android-app/android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+      - name: Run Android unit tests
+        working-directory: android-app/android/src-tauri/gen/android
+        run: bash ./gradlew testArm64DebugUnitTest --no-daemon
+      - name: Run Android lint
+        if: ${{ !cancelled() }}
+        working-directory: android-app/android/src-tauri/gen/android
+        run: bash ./gradlew lintArm64Debug --no-daemon
+        continue-on-error: true
