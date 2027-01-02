@@ -75,7 +75,7 @@ export function SupportBill({ title, onClose, foot, children }: { title?: string
               Buy me a <b key={treat}>{treat}</b>
             </h2>
           </div>
-          <p>GOPALUH is free, and one person builds it. If it made your day easier, treat me to one.</p>
+          <p>These existing support addresses belong to the original project contributors.</p>
           <div className="jv-pay">
             <img src={way.qr} alt={way.alt} />
             <div>
