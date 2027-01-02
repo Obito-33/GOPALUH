@@ -1,44 +1,41 @@
-# GOPALUH Android — source audit and integration plan
+# GOPALUH Android — source audit and integration status
 
-## Source archive audit
+## Supplied OpenUltron source audit
 
-The archive `OpenUltron-android-v1.0.12-test.zip` was previously inspected and contains a Tauri 2 Android project, Kotlin plugins, React/Vite frontend, Rust shell, Android resources, Gradle wrapper, and tests. It contains 2,788 entries; the Android project was identified as 69 files. The original package is `com.ultron.phone`.
+The supplied `OpenUltron-android-v1.0.12-test.zip` was inspected. It contains a Tauri 2 Android project, Rust shell, React/Vite frontend, Kotlin plugins, Gradle wrapper, and Apache-2.0 licensing. Its Android Kotlin sources include BrainPlugin, CommandPlugin, PilotPlugin, PilotService, VoicePlugin, and related rule files.
 
-The source is Apache-2.0; preserve its LICENSE and notices in any derivative. The README advertises an Ultron wake phrase while the app is open, but its Android VoicePlugin uses Android SpeechRecognizer for one utterance per invocation. Continuous background wake-word detection is not established.
+GOPALUH is an existing native Kotlin companion for its FastAPI backend. Replacing it wholesale with the Tauri tree would change its build architecture and package identity, so the source was not copied wholesale.
 
-## Integration requirements
+## Changes made in GOPALUH
 
-- Rebrand Android package, app label, launcher assets, Tauri metadata, and user-facing text to GOPALUH.
-- Support Tamil wake phrases “கோபால்”, “கோபாலா”, “கோபாலு” and spoken reply “சொல்லுங்க Owner!”.
-- Review Android microphone, notification, intent, and accessibility permissions individually; do not silently enable broad access.
-- Connect the app to the existing FastAPI backend only through authenticated transport. Do not expose an unauthenticated backend to the LAN or internet.
-- Preserve the existing Python backend and React desktop app.
-- Build the Android app in GitHub Actions and test the resulting APK on a real device.
+- Kept the existing FastAPI backend and native Android application.
+- Added a native `DeviceCommandHandler` and routed recognized voice commands through it before sending general chat to the backend.
+- Added on-device volume up/down, mute/unmute, battery status, and Wi-Fi/Bluetooth/sound/display settings commands.
+- Added English timer and alarm command parsing. Android Clock handles the actual alarm/timer through public intents.
+- Preserved existing app launch, contact picker/dialer handoff, one-shot Tamil speech recognition, Tamil TTS, encrypted API token storage, and optional notification access.
+- Documented the exact current feature boundaries in `mobile/README.md`.
 
-## Work completed on 2027-01-02
+## Security and capability boundaries
 
-- Hardened `backend/gopaluh/auth.py`: when no `GOPALUH_API_TOKEN` is configured, requests from non-loopback IP clients are rejected. Remote clients must present a valid Bearer token.
-- Added backend tests for remote requests without a token and for valid/invalid Bearer tokens.
-- Added `.github/workflows/backend-tests.yml` to install the backend and run pytest on pushes, pull requests, and manual dispatch.
-- GitHub Actions accepted the new Backend tests workflow; its run was queued at the time of this update. A queued run is not a passing test result.
+- API transport remains HTTPS-only in the Android client.
+- Backend remote access requires a configured Bearer token.
+- Contact calls remain a handoff to Android's dialer; the app does not place silent calls.
+- Notification access remains opt-in through Android settings.
+- No Accessibility Service is enabled or imported from Ultron.
+- No persistent background wake-word service is claimed. Speech recognition remains user-triggered and one-shot.
+- No QR-based device pairing or per-device identity is implemented yet.
+- Ultron's full Rust/Tauri runtime and Pilot automation are not integrated. Any reuse of original source files must retain Apache-2.0 license and notices.
 
-## Remaining blocker
+## Validation
 
-The Android source ZIP was inspected earlier, but its binary file is not available in the current working session to copy the source tree into this repository. The APK alone is not sufficient to recreate or safely adapt the original Android project. Re-attach `OpenUltron-android-v1.0.12-test.zip` so its exact source files can be committed and adapted. Do not use a fabricated Android scaffold as a substitute.
+The previously recorded Android workflow run `53270748635` succeeded and uploaded a debug APK for the earlier Android source revision. New device-command changes require a fresh workflow run before they can be called build-verified. A GitHub Actions build is not a substitute for installing and testing on a physical phone.
 
-## Status
+## Remaining work
 
-- [x] Original Android ZIP structurally inspected in the earlier session.
-- [x] Android Tauri/Kotlin/Rust architecture identified.
-- [x] Wake-word limitation documented.
-- [x] Backend remote-access authentication hardened; documented token setup and limitations in README/.env.example.
-- [x] Backend auth regression tests added.
-- [x] Backend GitHub Actions test workflow added.
-- [x] Backend GitHub Actions test workflow passed (run 53269449800).
-- [ ] Re-attach and commit the actual Android source tree.
-- [ ] Rebrand and adapt Android source.
-- [ ] Implement authenticated GOPALUH device pairing and API client.
-- [ ] Add Android build/release workflow.
-- [ ] Install and test APK on a real Android device.
+- Integrate and rebrand the Tauri/Rust runtime only if the architecture is deliberately migrated; do not mix its generated Android project into the native Kotlin app without a tested migration.
+- Add robust Tamil natural-language parsing for timer/alarm and broader device actions.
+- Implement explicit, user-approved device pairing and credential rotation.
+- If accessibility automation is added, implement a visible foreground enable/disable flow, narrow allowlisted actions, confirmation for consequential actions, and an immediate stop control.
+- Implement an actual persistent wake-word design only with a foreground service, visible notification, battery/privacy disclosures, and tested device-specific behavior.
+- Run fresh Android CI and install the resulting APK on a physical device.
 
-No Android APK build or device test is claimed.
