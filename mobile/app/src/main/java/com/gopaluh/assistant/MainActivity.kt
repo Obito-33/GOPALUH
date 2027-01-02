@@ -269,7 +269,7 @@ class MainActivity : ComponentActivity() {
         val transcriptScroll = ScrollView(this).apply {
             isFillViewport = true
             background = rounded(0xAA071426.toInt(), 0xFF173B5C.toInt(), dp(18).toFloat(), dp(1))
-            addView(transcript, ScrollView.LayoutParams(-1, -2))
+            addView(transcript, FrameLayout.LayoutParams(-1, -2))
         }
         val composerIndex = root.indexOfChild(composer)
         root.removeView(composer)
