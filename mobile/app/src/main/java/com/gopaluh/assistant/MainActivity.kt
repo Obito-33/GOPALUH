@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var token: EditText
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
+    private var pendingContactCall: String? = null
     private val prefs by lazy { getSharedPreferences("gopaluh_settings", MODE_PRIVATE) }
 
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -43,9 +44,14 @@ class MainActivity : ComponentActivity() {
             val number = contentResolver.query(uri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { cursor ->
                 if (cursor.moveToFirst()) cursor.getString(0) else null
             }
-            if (!number.isNullOrBlank()) startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
-            else toast("Selected contact has no phone number.")
+            if (!number.isNullOrBlank()) dialNumber(number) else toast("Selected contact has no phone number.")
         }
+    }
+    private val contactsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val name = pendingContactCall
+        pendingContactCall = null
+        if (granted && !name.isNullOrBlank()) dialContact(name)
+        else if (!granted) toast("Contacts permission is required for voice contact lookup.")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -223,14 +229,12 @@ class MainActivity : ComponentActivity() {
         val call = callPrefix.firstOrNull { lower.startsWith(it) }
         if (call != null) {
             val name = command.drop(call.length).trim()
-            val uri = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(name))
-            val number = contentResolver.query(
-                uri,
-                arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
-                null, null, null
-            )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-            if (number.isNullOrBlank()) toast("Contact not found: $name")
-            else startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+                dialContact(name)
+            } else {
+                pendingContactCall = name
+                contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+            }
             return
         }
         if (lower == "settings" || lower == "அமைப்புகள்") {
@@ -239,6 +243,17 @@ class MainActivity : ComponentActivity() {
         }
         message.setText(command)
         sendMessage()
+    }
+
+    private fun dialContact(name: String) {
+        val uri = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(name))
+        val number = contentResolver.query(uri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)
+            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        if (number.isNullOrBlank()) toast("Contact not found: $name") else dialNumber(number)
+    }
+
+    private fun dialNumber(number: String) {
+        startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
     }
 
     private fun askAppName() {
