@@ -3,8 +3,8 @@ from huggingface_hub import hf_hub_download
 from pathlib import Path
 import os
 
-repo = "tinisoft/piper-ta_IN-rasa_female-medium"
-name = "ta_IN-rasa_female-medium"
+repo = "tinisoft/piper-ta_IN-rasa_male-medium"
+name = "ta_IN-rasa_male-medium"
 root = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "GOPALUH" / "models" / "voice"
 root.mkdir(parents=True, exist_ok=True)
 for filename in (f"{name}.onnx", f"{name}.onnx.json"):
