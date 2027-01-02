@@ -1,42 +1,48 @@
-# GOPALUH Android — source audit and integration status
+# GOPALUH Android — source audit, build and integration status
 
-## Supplied OpenUltron source audit
+## Current architecture
 
-The supplied `OpenUltron-android-v1.0.12-test.zip` was inspected. It contains a Tauri 2 Android project, Rust shell, React/Vite frontend, Kotlin plugins, Gradle wrapper, and Apache-2.0 licensing. Its Android Kotlin sources include BrainPlugin, CommandPlugin, PilotPlugin, PilotService, VoicePlugin, and related rule files.
+GOPALUH remains a native Kotlin Android companion connected to its existing FastAPI backend. The supplied OpenUltron archive contains a separate Tauri 2 / Rust / React Android architecture. It was inspected, but not copied wholesale because doing so would replace the existing app architecture and package identity rather than safely extend it.
 
-GOPALUH is an existing native Kotlin companion for its FastAPI backend. Replacing it wholesale with the Tauri tree would change its build architecture and package identity, so the source was not copied wholesale.
+## Implemented in the repository
 
-## Changes made in GOPALUH
+- Existing FastAPI backend, chat/memory/task/news endpoints and bearer-token security.
+- Native Android chat and health-check client.
+- One-shot Tamil speech recognition and Android text-to-speech.
+- Wake phrase matching for “கோபால்”, “கோபாலா”, and “கோபாலு” during a user-started listening session.
+- Exact visible-label app launching.
+- Contact lookup and handoff to Android dialer (user confirms the call).
+- Volume up/down, mute/unmute, battery status, and Wi-Fi/Bluetooth/sound/display settings shortcuts.
+- Tamil/English timer and alarm phrase handling via Android Clock intents.
+- Optional notification access and recent-notification viewer.
+- Android Keystore-backed AES-GCM storage for the backend bearer token.
+- HTTPS-only remote backend URL handling.
+- GitHub Actions debug APK build and Android lint/test tasks.
 
-- Kept the existing FastAPI backend and native Android application.
-- Added a native `DeviceCommandHandler` and routed recognized voice commands through it before sending general chat to the backend.
-- Added on-device volume up/down, mute/unmute, battery status, and Wi-Fi/Bluetooth/sound/display settings commands.
-- Added English and Tamil timer/alarm command parsing. Android Clock handles the actual alarm/timer through public intents.
-- Added Tamil/English app-launch phrase handling and high-contrast Android button styling.
-- Preserved existing app launch, contact picker/dialer handoff, one-shot Tamil speech recognition, Tamil TTS, encrypted API token storage, and optional notification access.
-- Documented the exact current feature boundaries in `mobile/README.md`.
+## Security boundaries
 
-## Security and capability boundaries
+- Backend remote access must use a configured long random Bearer token.
+- The Android client rejects remote cleartext HTTP.
+- Contact access and notification access are permission-gated and user-controlled.
+- Calls are handed to the dialer; GOPALUH does not silently place calls.
+- No broad Accessibility Service automation is enabled.
+- No production backend URL, API key, or signing password is hard-coded in the app or repository.
 
-- API transport remains HTTPS-only in the Android client.
-- Backend remote access requires a configured Bearer token.
-- Contact calls remain a handoff to Android's dialer; the app does not place silent calls.
-- Notification access remains opt-in through Android settings.
-- No Accessibility Service is enabled or imported from Ultron.
-- No persistent background wake-word service is claimed. Speech recognition remains user-triggered and one-shot.
-- No QR-based device pairing or per-device identity is implemented yet.
-- Ultron's full Rust/Tauri runtime and Pilot automation are not integrated. Any reuse of original source files must retain Apache-2.0 license and notices.
+## OpenUltron audit
 
-## Validation
+The supplied OpenUltron-android-v1.0.12-test.zip contains a Tauri 2 Android app, Rust shell, React/Vite frontend, Kotlin plugins including BrainPlugin, CommandPlugin, PilotPlugin, PilotService and VoicePlugin, plus Apache-2.0 licensing. GOPALUH has not integrated the Ultron Tauri runtime, Pilot automation, QR pairing, or continuous voice loop. If any original Ultron source file is reused later, retain its Apache-2.0 LICENSE and required notices.
 
-The previously recorded Android workflow run `53270748635` succeeded and uploaded a debug APK for the earlier Android source revision. New device-command changes require a fresh workflow run before they can be called build-verified. A GitHub Actions build is not a substitute for installing and testing on a physical phone.
+## Automated validation
 
-## Remaining work
+The Android workflow now runs assembleDebug, testDebugUnitTest, and lintDebug and uploads the debug APK. A successful workflow only verifies those CI tasks for that exact commit. See mobile/TESTING.md for physical-device acceptance checks.
 
-- Integrate and rebrand the Tauri/Rust runtime only if the architecture is deliberately migrated; do not mix its generated Android project into the native Kotlin app without a tested migration.
-- Expand Tamil natural-language parsing beyond the currently supported command patterns and add automated command tests.
-- Implement explicit, user-approved device pairing and credential rotation.
-- If accessibility automation is added, implement a visible foreground enable/disable flow, narrow allowlisted actions, confirmation for consequential actions, and an immediate stop control.
-- Implement an actual persistent wake-word design only with a foreground service, visible notification, battery/privacy disclosures, and tested device-specific behavior.
-- Run fresh Android CI and install the resulting APK on a physical device.
+## Remaining work that cannot honestly be marked complete here
 
+1. **Persistent background wake word:** requires a foreground microphone service with a visible notification, explicit opt-in/stop control, Android-version handling, battery/privacy disclosures, and testing across the target phone's OEM battery policies. Current recognition is one-shot and user-triggered.
+2. **Secure QR pairing:** requires a pairing protocol, short-lived one-time codes, authenticated device registration, per-device revocation/rotation, and a reachable HTTPS backend. A QR image alone is not secure pairing.
+3. **OpenUltron Pilot integration:** requires a deliberate architecture migration or carefully ported, reviewed Android components. Importing the Tauri project into this Kotlin app without a migration would be unsafe and likely break builds.
+4. **Signed release APK:** requires owner-managed keystore/signing secrets. These must be supplied and stored in GitHub Actions secrets by the repository owner; they must never be committed.
+5. **Real-phone acceptance:** requires installing the latest artifact and testing microphone, Tamil speech, settings intents, alarms, notifications, contacts, backend connectivity, and reboot behavior on the target device.
+6. **Backend production deployment:** requires a user-controlled host/domain and secret token. No credentials or deployment target are available in the repository context, so no public endpoint is claimed.
+
+No source-only or CI-only action can replace these account-, credential-, or hardware-dependent steps.
