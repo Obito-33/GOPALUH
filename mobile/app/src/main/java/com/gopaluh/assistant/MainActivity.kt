@@ -124,11 +124,12 @@ class MainActivity : ComponentActivity() {
             textSize = 48f
             gravity = Gravity.CENTER
             setTextColor(0xFFFFFFFF.toInt())
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF397FEA.toInt(), 0xFF7048D8.toInt())
-            ).apply { shape = android.graphics.drawable.GradientDrawable.OVAL }
-            elevation = 14f
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFF087BFF.toInt())
+                setStroke(3, 0xFF65B5FF.toInt())
+            }
+            elevation = 18f
         }
         orbWrap.addView(voiceOrb, LinearLayout.LayoutParams(144, 144))
         root.addView(orbWrap)
@@ -168,7 +169,7 @@ class MainActivity : ComponentActivity() {
         root.addView(composer)
         root.addView(button("🎙  பேசுங்கள்") { requestMic() }.apply {
             textSize = 16f
-            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF3478E5.toInt())
+            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF087BFF.toInt())
         }, LinearLayout.LayoutParams(-1, 56).apply { topMargin = 10; bottomMargin = 8 })
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         actions.addView(button("Apps") { askAppName() }, LinearLayout.LayoutParams(0, 44, 1f))
@@ -214,7 +215,7 @@ class MainActivity : ComponentActivity() {
         setPadding(6, 4, 6, 4)
         minWidth = 0
         minHeight = 48
-        backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF315B91.toInt())
+        backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF0866D9.toInt())
         setOnClickListener { action() }
     }
 
