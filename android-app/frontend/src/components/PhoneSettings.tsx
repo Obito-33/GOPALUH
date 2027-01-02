@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, AudioLines, ChevronRight, CircleHelp, ExternalLink, Heart, KeyRound, MessageSquareText, Monitor, Palette, type LucideIcon } from 'lucide-react';
 import { cloudNames, errorText, openKeyPage } from '../lib/brain';
-import { onWebPhone, type PhoneLink } from '../lib/phone';
+import { onNativePhone, onWebPhone, speakNative, stopNative, type PhoneLink } from '../lib/phone';
 import { NOTES, type Notes } from '../lib/releaseNotes';
 import type { License } from '../lib/license';
 import type { Settings } from '../pages/UltronPage';
@@ -199,6 +199,7 @@ export function PhoneSettings(p: Props) {
               <span>Speaking speed <output>{s.rate.toFixed(2)}×</output></span>
               <input type="range" min="0.7" max="1.5" step="0.05" value={s.rate} onChange={(e) => update({ rate: Number(e.target.value) })} />
             </label>
+            {onNativePhone() && <VoiceSample lang={s.lang} male={male} rate={s.rate} />}
             <Card>
               <Switch name="Say “GOPALUH” to start" now="Follow-ups within 30 seconds don’t need it" on={s.wakeWord} onFlip={(on) => update({ wakeWord: on })} />
             </Card>
@@ -290,6 +291,37 @@ export function PhoneSettings(p: Props) {
       </div>
     </aside>
   );
+}
+
+function VoiceSample({ lang, male, rate }: { lang: string; male: boolean; rate: number }) {
+  const [status, setStatus] = useState('');
+  const generation = useRef(0);
+  const playing = useRef(false);
+  useEffect(() => () => {
+    generation.current++;
+    if (playing.current) stopNative();
+  }, []);
+  const toggle = async () => {
+    const mine = ++generation.current;
+    if (playing.current) {
+      playing.current = false;
+      stopNative();
+      setStatus('Stopped');
+      return;
+    }
+    playing.current = true;
+    setStatus('Playing sample…');
+    try {
+      const text = lang === 'ta-IN' ? 'வணக்கம்! எப்படி இருக்கீங்க? Settings-ல voice speed மாத்திப் பாருங்க.' : 'Hello! This is your voice sample.';
+      await speakNative(text, lang === 'ta-IN' ? lang : 'en-IN', male, rate);
+      if (mine === generation.current) setStatus('Sample finished');
+    } catch (error) {
+      if (mine === generation.current) setStatus(errorText(error));
+    } finally {
+      if (mine === generation.current) playing.current = false;
+    }
+  };
+  return <div><button className="jv-reset jv-go" onClick={() => void toggle()}>{playing.current ? 'Stop sample' : 'Play voice sample'}</button><p className="jv-hint" role="status">{status}</p></div>;
 }
 
 /** Once after an update: what the new version brings. */

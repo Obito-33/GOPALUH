@@ -283,7 +283,7 @@ class PilotService : AccessibilityService() {
                     if (n.isPassword || e.isPassword) throw Stopped(NO_SECRETS)
                     // Not typed by you: an app fills or empties its own box after a tap.
                     val text = (n.text ?: e.text.firstOrNull())?.toString() ?: ""
-                    if (!n.isEditable || !n.isFocused || n.isShowingHintText || text.isEmpty() || SystemClock.uptimeMillis() - clickedAt < 300) return
+                    if (!n.isEditable || !n.isFocused || n.showingHint() || text.isEmpty() || SystemClock.uptimeMillis() - clickedAt < 300) return
                     if (pkg == launcher) return
                     guard(pkg)
                     if (atHome) throw Stopped(NO_START)
@@ -402,7 +402,7 @@ class PilotService : AccessibilityService() {
             "Tap" -> point()
             "Back" -> { performGlobalAction(GLOBAL_ACTION_BACK); try { back() } catch (why: Stopped) { halt(why.message!!) } }
             "Enter" -> findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.let { f ->
-                if (!f.isPassword && f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)) add("enter")
+                if (android.os.Build.VERSION.SDK_INT >= 30 && !f.isPassword && f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)) add("enter")
             }
         } }
     }
@@ -648,7 +648,7 @@ class PilotService : AccessibilityService() {
             items.add(item)
             out.append("#${items.size} $kind \"${PilotRules.redact(label.ifEmpty { codeName(n) })}\"")
             if (n.isPassword) out.append(" (password: only the user may fill this)")
-            else if (n.isEditable && !n.text.isNullOrEmpty() && !n.isShowingHintText) out.append(" = \"${PilotRules.redact(n.text.toString().take(200))}\"")
+            else if (n.isEditable && !n.text.isNullOrEmpty() && !n.showingHint()) out.append(" = \"${PilotRules.redact(n.text.toString().take(200))}\"")
             if (n.isCheckable) out.append(if (n.isChecked) " on" else " off")
             if (n.isSelected) out.append(" selected")
             if (!n.isEnabled) out.append(" greyed out")
@@ -696,9 +696,11 @@ class PilotService : AccessibilityService() {
     /** A page you swipe through is in a list too, but it takes nearly the whole screen. */
     private fun page(n: AccessibilityNodeInfo) = Rect().also { n.getBoundsInScreen(it) }.height() > resources.displayMetrics.heightPixels * 0.7
 
+    private fun AccessibilityNodeInfo.showingHint(): Boolean = android.os.Build.VERSION.SDK_INT >= 26 && isShowingHintText
+
     private fun own(n: AccessibilityNodeInfo): String {
         val hint = if (android.os.Build.VERSION.SDK_INT >= 26) n.hintText else null
-        val words = if (n.isEditable) n.contentDescription ?: hint ?: n.text?.takeIf { n.isShowingHintText } else n.contentDescription?.takeIf { it.isNotBlank() } ?: n.text
+        val words = if (n.isEditable) n.contentDescription ?: hint ?: n.text?.takeIf { n.showingHint() } else n.contentDescription?.takeIf { it.isNotBlank() } ?: n.text
         return words?.toString()?.replace(Regex("\\s+"), " ")?.trim()?.take(120) ?: ""
     }
 
@@ -791,7 +793,7 @@ class PilotService : AccessibilityService() {
         val n = item.node
         if (n.isPassword) throw Stopped("That's a password box. Please fill it in yourself.")
         val label = own(n).ifEmpty { inside(n) } // as it reads now, not as it did before
-        val drafted = screen.items.any { it.node.isEditable && it.node.refresh() && !it.node.isShowingHintText && !it.node.text.isNullOrBlank() && !PilotRules.enterIsSafe(it.label, codeName(it.node)) }
+        val drafted = screen.items.any { it.node.isEditable && it.node.refresh() && !it.node.showingHint() && !it.node.text.isNullOrBlank() && !PilotRules.enterIsSafe(it.label, codeName(it.node)) }
         if (!n.isEditable && PilotRules.risky(label, codeName(n), drafted)) {
             if (!yes("Tap \"${label.ifEmpty { "a button with no name" }}\" in ${appName(item.pkg)}?${if (item.near.isEmpty()) "" else " It's next to \"${item.near.replace("\n", ", ")}\"."}")) throw Stopped("Okay, I didn't do it.")
             // A list reuses its rows: after your Yes, this must still be the one I asked about.
@@ -814,7 +816,7 @@ class PilotService : AccessibilityService() {
         if (f.isPassword) throw Stopped("That's a password box. Please finish it yourself.")
         if (!PilotRules.enterIsSafe(own(f), codeName(f)) && !yes("Press Enter in ${appName(f.packageName.toString())}? It may send this."))
             throw Stopped("Okay, I didn't send it.")
-        return if (f.refresh() && f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)) "ok" else "Enter didn't work"
+        return if (android.os.Build.VERSION.SDK_INT >= 30 && f.refresh() && f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)) "ok" else "Enter didn't work"
     }
 
     /** Asks the app to press it, and uses a finger if that did nothing. */
