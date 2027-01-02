@@ -237,8 +237,13 @@ class MainActivity : ComponentActivity() {
             }
             return
         }
-        if (lower == "settings" || lower == "அமைப்புகள்") {
+        if (lower == "settings" || lower == "அமைப்புகள்" || lower == "அமைப்புகளை திற") {
             startActivity(Intent(Settings.ACTION_SETTINGS))
+            return
+        }
+        val deviceReply = DeviceCommandHandler(this).handle(command)
+        if (deviceReply != null) {
+            append("கோபால்", deviceReply, true)
             return
         }
         message.setText(command)
