@@ -17,7 +17,7 @@ The supplied APK is a separate ARM64 build. The source archive has 2,788 entries
 1. The source is an Apache-2.0 project. Preserve its LICENSE and notices when redistributing a derivative.
 2. Android build configuration is Tauri 2 + Kotlin + Rust. The source expects the frontend at `frontend/`; Android's Tauri config points to `../../frontend/dist`.
 3. The Android module includes microphone, camera, notification/intent-related capabilities, accessibility Pilot, and local AI support. Each capability must be reviewed before enabling it in GOPALUH.
-4. The source README describes wake-word operation while the app is open; it does not establish a tested always-on background wake-word service. GOPALUH must not claim background wake listening until implemented and tested.
+4. The source README advertises the “Ultron” wake word while the app is open, but the Android VoicePlugin implementation uses Android SpeechRecognizer for one utterance per invocation. This archive does not prove a continuously running wake-word detector. GOPALUH must not claim always-on/background wake listening until a dedicated implementation is added and tested.
 5. The existing GOPALUH project is a separate Python FastAPI backend plus React desktop app. It does not currently expose a secure Android pairing protocol. Do not point a phone app at an unauthenticated public backend.
 6. The Ultron app's standalone AI providers and desktop-linking architecture are not the same as GOPALUH's local-first Ollama/FastAPI design. Copying the source unchanged would not constitute backend integration.
 
@@ -39,6 +39,7 @@ The current execution environment has Java 21 and Node 22, but no detected Cargo
 - [x] Android source ZIP received and structurally inspected.
 - [x] Android project and build architecture identified.
 - [x] GOPALUH backend integration mismatch documented.
+- [x] Android voice implementation inspected; continuous wake-word capability not established.
 - [ ] Rebrand and adapt Android source.
 - [ ] Add secure GOPALUH device pairing.
 - [ ] Add and run GitHub Actions Android build.
