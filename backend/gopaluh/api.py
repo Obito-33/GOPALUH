@@ -38,6 +38,11 @@ class TaskRequest(BaseModel):
 class SpeakRequest(BaseModel):
     text: str = Field(min_length=1, max_length=3000)
 
+@app.get("/healthz")
+def render_health():
+    """Unauthenticated liveness probe for the hosting platform."""
+    return {"status": "ok"}
+
 @app.get("/api/health", dependencies=[Depends(require_auth)])
 def health():
     models = router.models()
