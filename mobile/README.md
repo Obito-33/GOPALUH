@@ -23,7 +23,7 @@ The app requires HTTPS and encrypts the bearer token using an AES-GCM key held b
 
 ## On-device voice commands
 
-The voice command bridge currently supports volume up/down, mute/unmute, battery status, Wi-Fi/Bluetooth/sound/display settings, English timer phrases such as `timer 5 minutes`, and English alarm phrases such as `alarm 7:30 pm`. Timers and alarms are handed to the phone's Clock app through Android's public AlarmClock intents. The app does not silently bypass Android confirmation or permission screens. App launching and contact dialing continue to use the existing native implementation.
+The voice command bridge currently supports volume up/down, mute/unmute, battery status, Wi-Fi/Bluetooth/sound/display settings, Tamil/English timer phrases such as `டைமர் 5 நிமிடம்`, `5 நிமிடம் டைமர்`, and English timer phrases such as `timer 5 minutes`; alarm phrases such as `அலாரம் 7:30 pm` and `alarm 7:30 pm`. App launching accepts phrases such as `open Free Fire`, `Free Fire open`, and `Free Fire திற` when Android SpeechRecognizer returns the app name clearly. Timers and alarms are handed to the phone's Clock app through Android's public AlarmClock intents. The app does not silently bypass Android confirmation or permission screens. Buttons use explicit high-contrast text styling for readability. App launching and contact dialing continue to use the existing native implementation.
 
 ## Features and limits
 
