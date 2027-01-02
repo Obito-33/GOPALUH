@@ -86,8 +86,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        window.statusBarColor = android.graphics.Color.rgb(5, 1, 2)
-        window.navigationBarColor = android.graphics.Color.rgb(13, 5, 3)
+        window.statusBarColor = android.graphics.Color.rgb(3, 8, 18)
+        window.navigationBarColor = android.graphics.Color.rgb(7, 20, 38)
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = 0
 
@@ -266,6 +266,16 @@ class MainActivity : ComponentActivity() {
             setTextColor(0xFFEAF7FF.toInt())
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
+        val transcriptScroll = ScrollView(this).apply {
+            isFillViewport = true
+            background = rounded(0xAA071426.toInt(), 0xFF173B5C.toInt(), dp(18).toFloat(), dp(1))
+            addView(transcript, ScrollView.LayoutParams(-1, -2))
+        }
+        root.addView(transcriptScroll, LinearLayout.LayoutParams(-1, dp(104)).apply {
+            topMargin = dp(4)
+            bottomMargin = dp(4)
+        })
+
         setContentView(root)
     }
 
@@ -284,7 +294,7 @@ class MainActivity : ComponentActivity() {
         gravity = Gravity.CENTER
         setTextColor(0xFFEAF7FF.toInt())
         contentDescription = label
-        background = rounded(0x221D0B0B, 0x00392B2A, dp(18).toFloat(), 0)
+        background = rounded(0x22168DFF, 0x443B9BD6, dp(18).toFloat(), dp(1))
         setOnClickListener { action() }
         layoutParams = LinearLayout.LayoutParams(dp(42), dp(46)).apply { marginStart = dp(4) }
     }
@@ -295,7 +305,7 @@ class MainActivity : ComponentActivity() {
         gravity = Gravity.CENTER
         setPadding(dp(17), 0, dp(17), 0)
         setTextColor(0xFFEAF7FF.toInt())
-        background = rounded(0x001D0B0B, 0xFF20547A.toInt(), dp(26).toFloat(), dp(1))
+        background = rounded(0x22168DFF, 0xFF20547A.toInt(), dp(26).toFloat(), dp(1))
         setOnClickListener { action() }
     }
 
@@ -348,7 +358,7 @@ class MainActivity : ComponentActivity() {
             p.style = android.graphics.Paint.Style.FILL
             p.shader = android.graphics.RadialGradient(
                 cx - blob * 0.18f, cy - blob * 0.22f, blob * 1.3f,
-                intArrayOf(0xAA27B8FF.toInt(), 0x553080FF, 0x001D0B0B),
+                intArrayOf(0xAA27B8FF.toInt(), 0x553080FF, 0x00071826),
                 floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP
             )
             canvas.drawCircle(cx, cy, blob * 1.28f, p)
