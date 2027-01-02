@@ -304,9 +304,9 @@ class MainActivity : ComponentActivity() {
     private fun showNotifications() {
         val items = getSharedPreferences("gopaluh_notifications", MODE_PRIVATE)
             .getString("items", "").orEmpty()
-        val readable = items.lines().filter { it.isNotBlank() }.joinToString("\\n\\n") { line ->
+        val readable = items.lines().filter { it.isNotBlank() }.joinToString("\n\n") { line ->
             val parts = line.split("|", limit = 4)
-            if (parts.size == 4) "${parts[2]}\\n${parts[3]}\\nApp: ${parts[1]}" else line
+            if (parts.size == 4) "${parts[2]}\n${parts[3]}\nApp: ${parts[1]}" else line
         }
         android.app.AlertDialog.Builder(this)
             .setTitle("Recent notifications")
