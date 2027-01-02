@@ -1,48 +1,44 @@
 # GOPALUH Android — source audit and integration plan
 
-## Source archive received and inspected
+## Source archive audit
 
-The archive `OpenUltron-android-v1.0.12-test.zip` contains a real Android source project, not only an APK. It includes:
+The archive `OpenUltron-android-v1.0.12-test.zip` was previously inspected and contains a Tauri 2 Android project, Kotlin plugins, React/Vite frontend, Rust shell, Android resources, Gradle wrapper, and tests. It contains 2,788 entries; the Android project was identified as 69 files. The original package is `com.ultron.phone`.
 
-- Tauri 2 Android project under `android/src-tauri/`
-- Kotlin Android plugins: voice, commands, brain, Pilot/accessibility, and updater
-- Android manifest, Gradle wrapper/configuration, resources, and unit tests
-- React/Vite frontend under `frontend/`
-- Rust Tauri shell under `android/src-tauri/src/`
+The source is Apache-2.0; preserve its LICENSE and notices in any derivative. The README advertises an Ultron wake phrase while the app is open, but its Android VoicePlugin uses Android SpeechRecognizer for one utterance per invocation. Continuous background wake-word detection is not established.
 
-The supplied APK is a separate ARM64 build. The source archive has 2,788 entries; the Android project itself has 69 files. The source identifies itself as Open Ultron 1.0.12 and uses package ID `com.ultron.phone`.
+## Integration requirements
 
-## Important integration findings
+- Rebrand Android package, app label, launcher assets, Tauri metadata, and user-facing text to GOPALUH.
+- Support Tamil wake phrases “கோபால்”, “கோபாலா”, “கோபாலு” and spoken reply “சொல்லுங்க Owner!”.
+- Review Android microphone, notification, intent, and accessibility permissions individually; do not silently enable broad access.
+- Connect the app to the existing FastAPI backend only through authenticated transport. Do not expose an unauthenticated backend to the LAN or internet.
+- Preserve the existing Python backend and React desktop app.
+- Build the Android app in GitHub Actions and test the resulting APK on a real device.
 
-1. The source is an Apache-2.0 project. Preserve its LICENSE and notices when redistributing a derivative.
-2. Android build configuration is Tauri 2 + Kotlin + Rust. The source expects the frontend at `frontend/`; Android's Tauri config points to `../../frontend/dist`.
-3. The Android module includes microphone, camera, notification/intent-related capabilities, accessibility Pilot, and local AI support. Each capability must be reviewed before enabling it in GOPALUH.
-4. The source README advertises the “Ultron” wake word while the app is open, but the Android VoicePlugin implementation uses Android SpeechRecognizer for one utterance per invocation. This archive does not prove a continuously running wake-word detector. GOPALUH must not claim always-on/background wake listening until a dedicated implementation is added and tested.
-5. The existing GOPALUH project is a separate Python FastAPI backend plus React desktop app. It does not currently expose a secure Android pairing protocol. Do not point a phone app at an unauthenticated public backend.
-6. The Ultron app's standalone AI providers and desktop-linking architecture are not the same as GOPALUH's local-first Ollama/FastAPI design. Copying the source unchanged would not constitute backend integration.
+## Work completed on 2027-01-02
 
-## Required GOPALUH changes
+- Hardened `backend/gopaluh/auth.py`: when no `GOPALUH_API_TOKEN` is configured, requests from non-loopback IP clients are rejected. Remote clients must present a valid Bearer token.
+- Added backend tests for remote requests without a token and for valid/invalid Bearer tokens.
+- Added `.github/workflows/backend-tests.yml` to install the backend and run pytest on pushes, pull requests, and manual dispatch.
+- GitHub Actions accepted the new Backend tests workflow; its run was queued at the time of this update. A queued run is not a passing test result.
 
-- Rebrand the Android app, launcher resources, Tauri product name, window title, package ID, and user-facing strings to GOPALUH.
-- Add Tamil voice phrases: “கோபால்”, “கோபாலா”, “கோபாலு”; wake response: “சொல்லுங்க Owner!”.
-- Keep the existing Kotlin voice/command/Pilot capabilities only where their permission model and Android behavior are verified.
-- Implement a secure pairing/authentication design before connecting to the GOPALUH backend.
-- Keep the current Python backend and desktop app intact.
-- Add GitHub Actions to build and publish an APK artifact after the complete source tree is integrated.
+## Remaining blocker
 
-## Build environment
-
-The current execution environment has Java 21 and Node 22, but no detected Cargo/Rust toolchain or Android SDK. Therefore a local Android APK build cannot be verified here. A GitHub Actions cloud build can provide the Android SDK/NDK and Rust targets once the source is committed.
+The Android source ZIP was inspected earlier, but its binary file is not available in the current working session to copy the source tree into this repository. The APK alone is not sufficient to recreate or safely adapt the original Android project. Re-attach `OpenUltron-android-v1.0.12-test.zip` so its exact source files can be committed and adapted. Do not use a fabricated Android scaffold as a substitute.
 
 ## Status
 
-- [x] Android source ZIP received and structurally inspected.
-- [x] Android project and build architecture identified.
-- [x] GOPALUH backend integration mismatch documented.
-- [x] Android voice implementation inspected; continuous wake-word capability not established.
+- [x] Original Android ZIP structurally inspected in the earlier session.
+- [x] Android Tauri/Kotlin/Rust architecture identified.
+- [x] Wake-word limitation documented.
+- [x] Backend remote-access authentication hardened.
+- [x] Backend auth regression tests added.
+- [x] Backend GitHub Actions test workflow added.
+- [ ] Confirm backend Actions test run passes.
+- [ ] Re-attach and commit the actual Android source tree.
 - [ ] Rebrand and adapt Android source.
-- [ ] Add secure GOPALUH device pairing.
-- [ ] Add and run GitHub Actions Android build.
+- [ ] Implement authenticated GOPALUH device pairing and API client.
+- [ ] Add Android build/release workflow.
 - [ ] Install and test APK on a real Android device.
 
-No APK build or device test is claimed by this audit.
+No Android APK build or device test is claimed.
