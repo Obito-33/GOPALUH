@@ -30,3 +30,17 @@ it('keeps preview separate from saved preferences', () => {
   applyTheme(savedTheme());
   expect(activeTheme()).toEqual(DEFAULT_THEME);
 });
+
+it.each(Object.entries(PALETTES))('restores the %s preset in every appearance mode', (_name, primary) => {
+  for (const mode of ['light', 'dark', 'system'] as const) {
+    const theme = { mode, primary, accent: '#abcdef' };
+    saveTheme(theme);
+    expect(savedTheme()).toEqual(theme);
+    expect(document.documentElement.dataset.gopaluhTheme).toBe(mode === 'system' ? 'dark' : mode);
+  }
+});
+
+it('falls back to defaults for malformed saved values', () => {
+  localStorage.setItem('gopaluh.theme.v1', JSON.stringify({ mode: 'unknown', primary: 'blue', accent: null }));
+  expect(savedTheme()).toEqual(DEFAULT_THEME);
+});

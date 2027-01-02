@@ -213,9 +213,14 @@ class ModelRouter:
         available = self.models()
         chosen = model or os.getenv("GOPALUH_MODEL")
         local_error = "Ollama unavailable" if not available else ""
-        if available and (not chosen or chosen in available):
-            chosen = chosen or available[0]
-            payload = json.dumps({"model": chosen, "messages": messages, "stream": False}).encode()
+        fallback = os.getenv("GOPALUH_FALLBACK_MODEL")
+        candidates = [chosen or (available[0] if available else None), fallback]
+        if chosen and chosen not in available:
+            local_error = f"Model '{chosen}' is not installed"
+        for candidate in dict.fromkeys(candidates):
+            if not candidate or candidate not in available:
+                continue
+            payload = json.dumps({"model": candidate, "messages": messages, "stream": False}).encode()
             req = Request(self.base_url + "/api/chat", data=payload, headers={"Content-Type": "application/json"}, method="POST")
             try:
                 with urlopen(req, timeout=180) as response: result = json.load(response)
@@ -223,8 +228,6 @@ class ModelRouter:
                 if content: return content
                 local_error = "Local model returned no response"
             except (URLError, TimeoutError, OSError, ValueError) as exc: local_error = f"Local model request failed: {exc}"
-        elif chosen and chosen not in available:
-            local_error = f"Model '{chosen}' is not installed"
         # Cloud calls require explicit opt-in and a catalog record priced at exactly zero.
         if os.getenv("OPENROUTER_API_KEY") and os.getenv("GOPALUH_ALLOW_FREE_CLOUD", "true").lower() not in {"false", "0", "no", "off"}:
             free = self.free_cloud_models()
