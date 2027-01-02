@@ -10,6 +10,19 @@ export function useSpeech() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  const sessionRef = useRef(0);
+
+  useEffect(() => () => {
+    sessionRef.current += 1;
+    const recorder = mediaRecorderRef.current;
+    if (recorder) {
+      recorder.onstop = null;
+      recorder.ondataavailable = null;
+      if (recorder.state !== 'inactive') recorder.stop();
+    }
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+  }, []);
 
   // Check if speech backend is available on mount
   useEffect(() => {
@@ -19,6 +32,8 @@ export function useSpeech() {
   }, []);
 
   const startRecording = useCallback(async (): Promise<void> => {
+    if (mediaRecorderRef.current?.state === 'recording') return;
+    const session = ++sessionRef.current;
     setError(null);
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -28,6 +43,10 @@ export function useSpeech() {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (session !== sessionRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       const recorder = new MediaRecorder(stream);
@@ -41,7 +60,11 @@ export function useSpeech() {
       mediaRecorderRef.current = recorder;
       setState('recording');
     } catch (err) {
-      setError('Microphone access denied');
+      if (session !== sessionRef.current) return;
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+      const denied = err instanceof DOMException && err.name === 'NotAllowedError';
+      setError(denied ? 'Microphone access denied' : 'Could not start microphone recording');
       setState('idle');
     }
   }, []);
@@ -60,6 +83,7 @@ export function useSpeech() {
         // Stop all audio tracks
         streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
+        mediaRecorderRef.current = null;
 
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
         chunksRef.current = [];

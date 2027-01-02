@@ -60,8 +60,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       manifest: {
         id: '/ultron',
-        name: 'Ultron',
-        short_name: 'Ultron',
+        name: 'GOPALUH',
+        short_name: 'GOPALUH',
         description: 'On-device AI assistant',
         theme_color: '#070b11',
         background_color: '#070b11',
