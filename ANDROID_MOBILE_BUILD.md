@@ -46,3 +46,14 @@ The Android workflow now runs assembleDebug, testDebugUnitTest, and lintDebug an
 6. **Backend production deployment:** requires a user-controlled host/domain and secret token. No credentials or deployment target are available in the repository context, so no public endpoint is claimed.
 
 No source-only or CI-only action can replace these account-, credential-, or hardware-dependent steps.
+
+## Optional signed release build
+
+The Android workflow always builds and uploads the debug APK. It additionally builds and uploads a signed release APK only when all four owner-managed GitHub Actions repository secrets are configured:
+
+- `GOPALUH_KEYSTORE_BASE64`: base64 encoding of the Android release keystore file.
+- `GOPALUH_KEYSTORE_PASSWORD`: keystore password.
+- `GOPALUH_KEY_ALIAS`: key alias inside the keystore.
+- `GOPALUH_KEY_PASSWORD`: key password.
+
+The workflow decodes the keystore only into the temporary runner directory, uses it for the release build, and does not commit or upload the keystore. If these secrets are absent, the debug build still runs and no signed release artifact is produced. The repository owner must generate and safely back up their own signing key; losing it can prevent future updates from being signed with the same identity.
