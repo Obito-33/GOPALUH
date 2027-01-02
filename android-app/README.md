@@ -1,0 +1,28 @@
+# GOPALUH Android HUD
+
+This directory contains the Open Ultron-derived Android HUD, kept alongside the existing Kotlin companion in `mobile/`. It uses React, Vite, Tauri 2, Rust and Kotlin. The Android package retains its native plugins and resources. The original license and notices are included here.
+
+## Build
+
+Install Node.js 22.22 or newer, npm 11, Rust with the `aarch64-linux-android` target, JDK 17, the Android SDK with platform 37, and an Android NDK. Set `JAVA_HOME`, `ANDROID_HOME` and `NDK_HOME` to their installed locations. On Windows, Rust also requires the Visual Studio C++ build tools and Windows SDK.
+
+From this directory, run the following commands in a terminal with the toolchain environment loaded.
+
+```sh
+cd frontend
+npm ci
+npm test
+npm run build:tauri
+cd ../android
+../frontend/node_modules/.bin/tauri android build --debug --target aarch64 --apk --ci
+```
+
+On Windows, use `..\frontend\node_modules\.bin\tauri.cmd` for the last command. The debug APK is intended for development testing. Release builds require an owner-managed signing identity before distribution.
+
+## Tamil voice
+
+Select Tamil (India) in the HUD settings. On Android, Tamil and mixed Tamil/English responses use the phone's installed text-to-speech engine. Voice availability and pronunciation depend on the device and installed language data. Install Tamil voice data in Android's text-to-speech settings if the engine reports it unavailable. Speech recognition uses the phone's recognizer with the selected language and requires microphone permission. Mixed-language recognition depends on that recognizer.
+
+## Integration limitations
+
+The HUD's linked-PC mode expects the original Ultron API routes. The FastAPI backend in `../backend` has a different API, so the HUD's linked-PC mode has not been integrated with that backend. Standalone mode uses its existing provider options. Device launch, microphone, voice quality and live provider responses require device and service testing.
