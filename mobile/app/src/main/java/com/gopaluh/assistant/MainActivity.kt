@@ -1,7 +1,6 @@
 package com.gopaluh.assistant
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -10,6 +9,7 @@ import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
 import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
@@ -17,18 +17,20 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import java.util.Locale
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var transcript: TextView
     private lateinit var message: EditText
     private lateinit var endpoint: EditText
     private lateinit var token: EditText
     private var recognizer: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
     private val prefs by lazy { getSharedPreferences("gopaluh_settings", MODE_PRIVATE) }
 
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -37,6 +39,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) tts?.language = Locale("ta", "IN")
+        }
         window.statusBarColor = 0xFF0B1020.toInt()
         window.navigationBarColor = 0xFF0B1020.toInt()
         val root = LinearLayout(this).apply {
@@ -62,19 +67,12 @@ class MainActivity : Activity() {
             setBackgroundColor(0xFF182238.toInt())
         }
         message = field("செய்தி எழுதுங்கள்...")
-        endpoint = field("GOPALUH backend HTTPS URL").apply {
-            setText(prefs.getString("endpoint", ""))
-        }
-        token = field("API bearer token (if enabled)").apply {
-            setText(prefs.getString("token", ""))
-        }
+        endpoint = field("GOPALUH backend HTTPS URL").apply { setText(prefs.getString("endpoint", "")) }
+        token = field("API bearer token (if enabled)").apply { setText(SecureTokenStore.read(this@MainActivity)) }
         root.addView(heading)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(message, lp(-1, -2, 0, 10, 0, 6))
-        root.addView(buttonRow(
-            button("Send") { sendMessage() },
-            button("🎙 Speak") { requestMic() }
-        ))
+        root.addView(buttonRow(button("Send") { sendMessage() }, button("🎙 Speak") { requestMic() }))
         root.addView(endpoint, lp(-1, -2, 0, 10, 0, 4))
         root.addView(token, lp(-1, -2, 0, 0, 0, 4))
         root.addView(buttonRow(
@@ -112,14 +110,17 @@ class MainActivity : Activity() {
     private fun lp(w: Int, h: Int, l: Int, t: Int, r: Int, b: Int) =
         LinearLayout.LayoutParams(w, h).apply { setMargins(l, t, r, b) }
 
-    private fun append(who: String, text: String) {
-        runOnUiThread { transcript.append("\n\n$who: $text") }
+    private fun append(who: String, text: String, speak: Boolean = false) {
+        runOnUiThread {
+            transcript.append("\n\n$who: $text")
+            if (speak) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gopaluh-answer")
+        }
     }
 
     private fun api(): GopaluhApi {
         val url = prefs.getString("endpoint", "").orEmpty()
         require(url.isNotBlank()) { "Enter and save your GOPALUH backend HTTPS URL first." }
-        return GopaluhApi(url, prefs.getString("token", "").orEmpty())
+        return GopaluhApi(url, SecureTokenStore.read(this))
     }
 
     private fun saveApi() {
@@ -128,8 +129,11 @@ class MainActivity : Activity() {
             toast("Use an HTTPS URL. Plain HTTP is allowed only for localhost.")
             return
         }
-        prefs.edit().putString("endpoint", url).putString("token", token.text.toString()).apply()
-        toast("API settings saved.")
+        try {
+            SecureTokenStore.write(this, token.text.toString())
+            prefs.edit().putString("endpoint", url).apply()
+            toast("API settings saved securely.")
+        } catch (e: Exception) { toast("Secure token storage failed: ${e.message}") }
     }
 
     private fun sendMessage() {
@@ -138,7 +142,7 @@ class MainActivity : Activity() {
         message.setText("")
         append("நீங்கள்", text)
         worker.execute {
-            try { append("கோபால்", api().chat(text)) }
+            try { append("கோபால்", api().chat(text), true) }
             catch (e: Exception) { append("GOPALUH", e.message ?: "Connection failed") }
         }
     }
@@ -151,9 +155,8 @@ class MainActivity : Activity() {
     }
 
     private fun requestMic() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            listenOnce()
-        } else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) listenOnce()
+        else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
     private fun listenOnce() {
@@ -176,7 +179,7 @@ class MainActivity : Activity() {
                     val lower = said.lowercase(Locale.ROOT)
                     val wake = listOf("கோபால்", "கோபாலா", "கோபாலு", "gopal", "gopala", "gopalu")
                     if (wake.any { lower == it }) {
-                        append("கோபால்", "சொல்லுங்க Owner!")
+                        append("கோபால்", "சொல்லுங்க Owner!", true)
                         return
                     }
                     val prefix = wake.firstOrNull { lower.startsWith("$it ") }
@@ -231,6 +234,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         recognizer?.destroy()
+        tts?.stop()
+        tts?.shutdown()
         worker.shutdownNow()
         super.onDestroy()
     }
