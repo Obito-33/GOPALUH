@@ -13,6 +13,33 @@ class GopaluhApi(private val baseUrl: String, private val token: String) {
 
     fun health(): String = request("/api/health", "GET", null)
 
+    fun speak(text: String): ByteArray {
+        require(text.isNotBlank() && text.length <= 3000) { "Speech text must be 1–3000 characters." }
+        val root = baseUrl.trim().trimEnd('/')
+        require(root.startsWith("https://")) { "Voice API requires HTTPS." }
+        val c = (URL(root + "/api/voice/speak").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 15000
+            readTimeout = 120000
+            setRequestProperty("Accept", "audio/wav")
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            if (token.isNotBlank()) setRequestProperty("Authorization", "Bearer $token")
+            doOutput = true
+        }
+        try {
+            val body = JSONObject().put("text", text).toString()
+            c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            val status = c.responseCode
+            if (status !in 200..299) {
+                val detail = c.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                error("Male voice service unavailable: HTTP $status $detail")
+            }
+            return c.inputStream.use { it.readBytes() }.also {
+                require(it.size > 44) { "Male voice service returned empty audio." }
+            }
+        } finally { c.disconnect() }
+    }
+
     private fun request(path: String, method: String, body: String?): String {
         val root = baseUrl.trim().trimEnd('/')
         require(root.startsWith("https://")) {
