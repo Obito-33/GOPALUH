@@ -37,6 +37,6 @@ python -m pip install -r backend\voice-requirements.txt
 python scripts\download_tamil_voice.py
 ```
 
-The selected Piper voice is [`tinisoft/piper-ta_IN-rasa_female-medium`](https://huggingface.co/tinisoft/piper-ta_IN-rasa_female-medium), based on AI4Bharat Rasa and published under CC-BY-4.0. The model files are stored under `%LOCALAPPDATA%\GOPALUH\models\voice`; no audio text is sent to a hosted service. The desktop UI plays generated WAV audio from the local backend. Voice quality/prosody is model-dependent and should be reviewed by Tamil speakers before treating it as polished Modern Spoken Tamil. Tanglish pronunciation may vary.
+The selected Piper voice is [`tinisoft/piper-ta_IN-rasa_male-medium`](https://huggingface.co/tinisoft/piper-ta_IN-rasa_male-medium), trained on the male speaker of AI4Bharat Rasa and published under CC-BY-4.0. The model files are stored under `%LOCALAPPDATA%\GOPALUH\models\voice`; no audio text is sent to a hosted service. The desktop UI plays generated WAV audio from the local backend. Voice quality/prosody is model-dependent and should be reviewed by Tamil speakers before treating it as polished Modern Spoken Tamil. Tanglish pronunciation may vary.
 
 To test the endpoint, start FastAPI and send JSON `{ "text": "வணக்கம், எப்படி இருக்கிறீர்கள்?" }` to `POST /api/voice/speak`. The response is `audio/wav`.
