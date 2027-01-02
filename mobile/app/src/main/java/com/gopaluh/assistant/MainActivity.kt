@@ -302,7 +302,7 @@ class MainActivity : ComponentActivity() {
         layoutParams = LinearLayout.LayoutParams(dp(39), dp(48))
     }
 
-    private inner class OrbArtworkView : android.view.View(this) {
+    private inner class OrbArtworkView : android.view.View(this@MainActivity) {
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         private val random = java.util.Random(27)
         private val nodes = List(74) {
