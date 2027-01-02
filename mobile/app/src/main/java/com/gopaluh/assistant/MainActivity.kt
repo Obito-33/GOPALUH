@@ -137,7 +137,7 @@ class MainActivity : ComponentActivity() {
 
     private fun saveApi() {
         val url = endpoint.text.toString().trim().trimEnd('/')
-        if (url.isBlank() || !(url.startsWith("https://") || url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost"))) {
+        if (url.isBlank() || !url.startsWith("https://")) {
             toast("Use an HTTPS URL. Plain HTTP is allowed only for localhost.")
             return
         }
