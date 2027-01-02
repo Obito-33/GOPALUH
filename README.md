@@ -23,6 +23,12 @@ python -m uvicorn gopaluh.api:app --host 127.0.0.1 --port 8000
 
 The API binds to localhost. Browse to `http://127.0.0.1:8000/docs` for the local API page. Without Ollama, health, tasks, and memory remain available; chat returns an explicit unavailable response.
 
+### Remote/LAN access security
+
+Keep the backend bound to `127.0.0.1` for normal desktop use. Android/device pairing has not yet been implemented, so do not expose this API publicly or forward its port from your router.
+
+If you deliberately run a trusted LAN-only instance, configure a long random `GOPALUH_API_TOKEN` secret in the server environment before binding to a non-loopback interface. All API routes require the matching `Authorization: Bearer <token>` header when a token is configured. Without a token, non-loopback requests are rejected. Do not put the token in source control, screenshots, chat, or a client-side frontend bundle. This bearer-token guard is a temporary access gate, not a complete pairing protocol: it does not provide per-device identity, token rotation/revocation, or TLS. Use a trusted encrypted network/tunnel; do not send the token over plain public HTTP.
+
 ## Run the chat interface
 
 In another PowerShell window:
@@ -51,6 +57,6 @@ For a local model, install Ollama separately, start it, and download a small mod
 
 The task planner is model-driven and only receives bounded memory/news/workspace tools. Workspace file creation requires a one-time approval token and is verified after writing. No shell execution tool exists. The model may only return tasks it can support; all other tasks should fail with an explicit model error or response.
 
-Optional OpenRouter use requires both `GOPALUH_ALLOW_FREE_CLOUD=true` and `OPENROUTER_API_KEY`. It fetches the live model catalog and accepts only entries with zero prompt and completion prices; it never intentionally selects a paid model. Local Ollama remains preferred. Do not configure a public bind without a strong `GOPALUH_API_TOKEN`; device pairing is not implemented.
+Optional OpenRouter use requires both `GOPALUH_ALLOW_FREE_CLOUD=true` and `OPENROUTER_API_KEY`. It fetches the live model catalog and accepts only entries with zero prompt and completion prices; it never intentionally selects a paid model. Local Ollama remains preferred.
 
-Backend tests (when Python is installed): `cd backend; python -m pytest`.
+Backend tests: `cd backend; python -m pytest`. The GitHub Actions workflow runs these tests on pushes, pull requests, and manual dispatch.
