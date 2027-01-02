@@ -30,3 +30,15 @@ The voice command bridge currently supports volume up/down, mute/unmute, battery
 Tamil speech recognition uses Android SpeechRecognizer when the user taps the microphone. Wake phrases (கோபால், கோபாலா, கோபாலு) are recognized within that one-shot utterance; continuous background wake-word listening is not implemented. The app can open apps by exact visible name, select a phone contact and hand the call to Android's dialer for user confirmation, open system settings, and show recent notifications after the user enables notification access in Android settings. Notification access is opt-in.
 
 The supplied OpenUltron archive contains a Tauri 2 Android project. GOPALUH now includes a small native command bridge adapted from the safe Android command concepts in that source. It does not import or execute Ultron's Tauri plugins, Rust runtime, accessibility Pilot, QR pairing, or continuous voice loop. Preserve the archive's Apache-2.0 LICENSE and NOTICE if any original files are reused.
+
+
+## Troubleshooting: backend URL is not configured
+
+If the app says `Enter and save your GOPALUH backend HTTPS URL first.`, voice recognition and on-device commands can still work, but AI chat cannot reach the backend because no endpoint has been saved.
+
+1. Start the FastAPI backend on a trusted host.
+2. Make it reachable from the phone through a trusted HTTPS endpoint or VPN/tunnel that provides HTTPS. Do not expose the API without setting a long random `GOPALUH_API_TOKEN` on the backend.
+3. In GOPALUH, enter the HTTPS base URL (for example, `https://your-secure-host.example`; do not append `/api/health`), enter the exact same bearer token if configured, and tap **Save API**.
+4. Tap **Health**. A successful response confirms network reachability and authentication.
+
+Important: `127.0.0.1` or `localhost` on the Android phone refers to the phone itself, not the laptop. The app intentionally rejects plain HTTP for remote connections. No production backend URL is bundled into the APK, and no secret is hard-coded in the application.
