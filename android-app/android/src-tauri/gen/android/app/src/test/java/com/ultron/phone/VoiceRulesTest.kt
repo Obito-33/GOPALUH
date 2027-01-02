@@ -5,6 +5,13 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class VoiceRulesTest {
+    @Test fun explainsNetworkAndAudioFailures() {
+        assertEquals("Speech recognition could not connect. Check your connection and try again.", VoiceRules.recognitionFailure(2))
+        assertEquals(VoiceRules.recognitionFailure(1), VoiceRules.recognitionFailure(2))
+        assertEquals("The microphone could not record audio. Try again.", VoiceRules.recognitionFailure(3))
+        assertEquals("Speech recognition failed (error 99). Try again.", VoiceRules.recognitionFailure(99))
+    }
+
     private fun v(name: String, lang: String, country: String, network: Boolean = false) = VoiceInfo(name, lang, country, 400, network)
     private val phone = listOf(
         v("en-in-x-ena-local", "eng", "IND"), v("en-in-x-ene-network", "eng", "IND", true), v("en-in-x-end-local", "eng", "IND"),

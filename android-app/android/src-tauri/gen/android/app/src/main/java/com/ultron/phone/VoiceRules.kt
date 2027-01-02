@@ -5,6 +5,13 @@ data class VoiceInfo(val name: String, val lang: String, val country: String, va
 
 /** Which voice speaks. Android doesn't say whether a voice is male, so its name has to tell. */
 object VoiceRules {
+    /** User-facing messages for Android speech recognition failures. */
+    fun recognitionFailure(error: Int): String = when (error) {
+        1, 2 -> "Speech recognition could not connect. Check your connection and try again."
+        3 -> "The microphone could not record audio. Try again."
+        4 -> "The speech service could not respond. Try again."
+        else -> "Speech recognition failed (error $error). Try again."
+    }
     // Google's voices are named like "en-in-x-end-local"; the three letters are the speaker.
     private val MALE = setOf("end", "ene", "gbb", "gbd", "rjs", "iol", "iom", "tpd", "hid", "hie", "ptd")
     private val FEMALE = setOf("ena", "enc", "gba", "gbc", "gbg", "fis", "sfg", "iob", "iog", "tpc", "tpf", "hia", "hic", "cfn", "afs", "pte")
