@@ -1,0 +1,237 @@
+package com.gopaluh.assistant
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.view.Gravity
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import java.util.Locale
+import java.util.concurrent.Executors
+
+class MainActivity : Activity() {
+    private val worker = Executors.newSingleThreadExecutor()
+    private lateinit var transcript: TextView
+    private lateinit var message: EditText
+    private lateinit var endpoint: EditText
+    private lateinit var token: EditText
+    private var recognizer: SpeechRecognizer? = null
+    private val prefs by lazy { getSharedPreferences("gopaluh_settings", MODE_PRIVATE) }
+
+    private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) listenOnce() else toast("Microphone permission is required for voice input.")
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = 0xFF0B1020.toInt()
+        window.navigationBarColor = 0xFF0B1020.toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 22, 18, 14)
+            setBackgroundColor(0xFF0B1020.toInt())
+        }
+        val heading = TextView(this).apply {
+            text = "GOPALUH\nஉங்கள் தமிழ் AI உதவியாளர்"
+            textSize = 23f
+            gravity = Gravity.CENTER
+            setTextColor(0xFF9CCBFF.toInt())
+            setPadding(0, 0, 0, 12)
+        }
+        transcript = TextView(this).apply {
+            text = "கோபால் தயாராக இருக்கிறேன்.\nமைக் அழுத்திப் பேசுங்கள்."
+            textSize = 16f
+            setTextColor(0xFFF3F6FC.toInt())
+            setPadding(14, 16, 14, 16)
+        }
+        val scroll = ScrollView(this).apply {
+            addView(transcript)
+            setBackgroundColor(0xFF182238.toInt())
+        }
+        message = field("செய்தி எழுதுங்கள்...")
+        endpoint = field("GOPALUH backend HTTPS URL").apply {
+            setText(prefs.getString("endpoint", ""))
+        }
+        token = field("API bearer token (if enabled)").apply {
+            setText(prefs.getString("token", ""))
+        }
+        root.addView(heading)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(message, lp(-1, -2, 0, 10, 0, 6))
+        root.addView(buttonRow(
+            button("Send") { sendMessage() },
+            button("🎙 Speak") { requestMic() }
+        ))
+        root.addView(endpoint, lp(-1, -2, 0, 10, 0, 4))
+        root.addView(token, lp(-1, -2, 0, 0, 0, 4))
+        root.addView(buttonRow(
+            button("Save API") { saveApi() },
+            button("Health") { checkHealth() },
+            button("Notifications") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        ))
+        root.addView(buttonRow(
+            button("Open app") { askAppName() },
+            button("Call") { askPhoneNumber() },
+            button("Settings") { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        ))
+        setContentView(root)
+    }
+
+    private fun field(hintText: String) = EditText(this).apply {
+        hint = hintText
+        setHintTextColor(0xFF93A0B4.toInt())
+        setTextColor(0xFFFFFFFF.toInt())
+        setBackgroundColor(0xFF202C43.toInt())
+        setPadding(12, 8, 12, 8)
+    }
+
+    private fun button(label: String, action: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        setOnClickListener { action() }
+    }
+
+    private fun buttonRow(vararg buttons: Button) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        buttons.forEach { addView(it, LinearLayout.LayoutParams(0, 48, 1f).apply { marginEnd = 4 }) }
+    }
+
+    private fun lp(w: Int, h: Int, l: Int, t: Int, r: Int, b: Int) =
+        LinearLayout.LayoutParams(w, h).apply { setMargins(l, t, r, b) }
+
+    private fun append(who: String, text: String) {
+        runOnUiThread { transcript.append("\n\n$who: $text") }
+    }
+
+    private fun api(): GopaluhApi {
+        val url = prefs.getString("endpoint", "").orEmpty()
+        require(url.isNotBlank()) { "Enter and save your GOPALUH backend HTTPS URL first." }
+        return GopaluhApi(url, prefs.getString("token", "").orEmpty())
+    }
+
+    private fun saveApi() {
+        val url = endpoint.text.toString().trim().trimEnd('/')
+        if (url.isBlank() || !(url.startsWith("https://") || url.startsWith("http://127.0.0.1") || url.startsWith("http://localhost"))) {
+            toast("Use an HTTPS URL. Plain HTTP is allowed only for localhost.")
+            return
+        }
+        prefs.edit().putString("endpoint", url).putString("token", token.text.toString()).apply()
+        toast("API settings saved.")
+    }
+
+    private fun sendMessage() {
+        val text = message.text.toString().trim()
+        if (text.isBlank()) return
+        message.setText("")
+        append("நீங்கள்", text)
+        worker.execute {
+            try { append("கோபால்", api().chat(text)) }
+            catch (e: Exception) { append("GOPALUH", e.message ?: "Connection failed") }
+        }
+    }
+
+    private fun checkHealth() {
+        worker.execute {
+            try { append("API", api().health()) }
+            catch (e: Exception) { append("API", e.message ?: "Health check failed") }
+        }
+    }
+
+    private fun requestMic() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            listenOnce()
+        } else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
+    private fun listenOnce() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            toast("Speech recognition is unavailable on this phone.")
+            return
+        }
+        recognizer?.destroy()
+        recognizer = SpeechRecognizer.createSpeechRecognizer(this).also { sr ->
+            sr.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) { toast("கேட்கிறேன்...") }
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onError(error: Int) { toast("Voice recognition error: $error") }
+                override fun onResults(results: Bundle?) {
+                    val said = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
+                    if (said.isBlank()) return
+                    val lower = said.lowercase(Locale.ROOT)
+                    val wake = listOf("கோபால்", "கோபாலா", "கோபாலு", "gopal", "gopala", "gopalu")
+                    if (wake.any { lower == it }) {
+                        append("கோபால்", "சொல்லுங்க Owner!")
+                        return
+                    }
+                    val prefix = wake.firstOrNull { lower.startsWith("$it ") }
+                    val query = if (prefix == null) said else said.drop(prefix.length).trim()
+                    if (query.isNotBlank()) {
+                        message.setText(query)
+                        sendMessage()
+                    }
+                }
+                override fun onPartialResults(partialResults: Bundle?) {}
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ta-IN")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ta-IN")
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            }
+            sr.startListening(intent)
+        }
+    }
+
+    private fun askAppName() {
+        val name = EditText(this).apply { hint = "Exact app name, e.g. WhatsApp" }
+        android.app.AlertDialog.Builder(this).setTitle("Open app").setView(name)
+            .setPositiveButton("Open") { _, _ -> openApp(name.text.toString()) }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun openApp(name: String) {
+        val pm = packageManager
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val match = pm.queryIntentActivities(launcher, 0).firstOrNull {
+            it.loadLabel(pm).toString().equals(name.trim(), ignoreCase = true)
+        }
+        val launch = match?.let { pm.getLaunchIntentForPackage(it.activityInfo.packageName) }
+        if (launch == null) toast("App not found: $name") else startActivity(launch)
+    }
+
+    private fun askPhoneNumber() {
+        val number = EditText(this).apply { hint = "Phone number" }
+        android.app.AlertDialog.Builder(this).setTitle("Call using dialer").setView(number)
+            .setPositiveButton("Continue") { _, _ ->
+                val value = number.text.toString().trim()
+                if (value.matches(Regex("""\+?[0-9 ()-]{3,20}"""))) {
+                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(value))))
+                } else toast("Enter a valid phone number.")
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+
+    override fun onDestroy() {
+        recognizer?.destroy()
+        worker.shutdownNow()
+        super.onDestroy()
+    }
+}
