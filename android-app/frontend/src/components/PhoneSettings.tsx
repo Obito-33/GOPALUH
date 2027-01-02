@@ -321,7 +321,7 @@ function VoiceSample({ lang, male, rate }: { lang: string; male: boolean; rate: 
       if (mine === generation.current) playing.current = false;
     }
   };
-  return <div><button className="jv-reset jv-go" onClick={() => void toggle()}>{playing.current ? 'Stop sample' : 'Play voice sample'}</button><p className="jv-hint" role="status">{status}</p></div>;
+  return <div><button className="jv-reset jv-go" style={{ padding: '0.65rem 1rem' }} onClick={() => void toggle()}>{playing.current ? 'Stop sample' : 'Play voice sample'}</button><p className="jv-hint" role="status">{status}</p></div>;
 }
 
 /** Once after an update: what the new version brings. */

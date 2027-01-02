@@ -220,7 +220,11 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
 
     private fun failed(id: String) {
         val (args, voice) = sentences.remove(id) ?: return finish(id)
-        if (voice == null || !speaking.containsKey(id)) return finish(id) // the usual voice failed too, or you stopped it
+        if (!speaking.containsKey(id)) return finish(id) // stopped while the engine was responding
+        if (voice == null) {
+            speaking.remove(id)?.reject("The phone's text-to-speech engine could not play this voice.")
+            return
+        }
         if (voice.isNetworkConnectionRequired) onlineAgain = System.currentTimeMillis() + 60_000
         else {
             broken.add(voice.name)
