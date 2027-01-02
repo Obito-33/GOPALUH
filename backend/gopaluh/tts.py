@@ -8,7 +8,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-VOICE_NAME = "ta_IN-rasa_female-medium"
+VOICE_NAME = "ta_IN-rasa_male-medium"
 _voice: Any = None
 _voice_lock = threading.Lock()
 _synthesis_lock = threading.Lock()
