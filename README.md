@@ -1,6 +1,6 @@
 # GOPALUH
 
-GOPALUH is a local-first personal AI assistant in active development. The repository includes a FastAPI backend, persistent SQLite chat/memories/tasks/news, an Ollama-first model adapter, a bounded task agent, approved workspace file creation, RSS collection, and a React desktop interface. Optional push-to-talk transcription uses local faster-whisper; local Tamil speech output uses Piper.
+GOPALUH is a local-first personal AI assistant in active development. The repository includes a FastAPI backend, persistent SQLite chat/memories/tasks/news, an Ollama-first model adapter, a bounded task agent, approved workspace file creation, RSS collection, and a React desktop interface. Optional push-to-talk transcription uses local faster-whisper; local Tamil speech output uses the male Tamil Piper Rasa voice when the optional voice model is installed.
 
 An initial native Kotlin Android companion is now present under `mobile/`. It supports backend chat/health, Tamil one-shot speech recognition, Android text-to-speech, app launching, dialer handoff, system settings shortcuts, and opt-in notification access. It is not yet a production-ready Android release: continuous background wake-word detection, full device pairing, per-device credential lifecycle, complete Ultron/Tauri source integration, and real-device validation remain pending.
 
