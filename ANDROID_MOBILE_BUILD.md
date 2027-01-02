@@ -31,10 +31,10 @@ The Android source ZIP was inspected earlier, but its binary file is not availab
 - [x] Original Android ZIP structurally inspected in the earlier session.
 - [x] Android Tauri/Kotlin/Rust architecture identified.
 - [x] Wake-word limitation documented.
-- [x] Backend remote-access authentication hardened.
+- [x] Backend remote-access authentication hardened; documented token setup and limitations in README/.env.example.
 - [x] Backend auth regression tests added.
 - [x] Backend GitHub Actions test workflow added.
-- [ ] Confirm backend Actions test run passes.
+- [x] Backend GitHub Actions test workflow passed (run 53269449800).
 - [ ] Re-attach and commit the actual Android source tree.
 - [ ] Rebrand and adapt Android source.
 - [ ] Implement authenticated GOPALUH device pairing and API client.
