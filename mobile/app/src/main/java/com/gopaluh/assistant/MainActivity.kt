@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
         }
         message = field("செய்தி எழுதுங்கள்...")
         endpoint = field("GOPALUH backend HTTPS URL").apply { setText(prefs.getString("endpoint", "")) }
-        token = field("API bearer token (if enabled)").apply { setText(SecureTokenStore.read(this@MainActivity)) }
+        token = field("API bearer token (if enabled)").apply { inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD; setText(SecureTokenStore.read(this@MainActivity)) }
         root.addView(heading)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(message, lp(-1, -2, 0, 10, 0, 6))
