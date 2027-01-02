@@ -31,6 +31,8 @@ import com.google.zxing.qrcode.QRCodeReader
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.net.HttpURLConnection
+import java.net.URL
 
 @InvokeArg
 class ListenArgs {
@@ -43,6 +45,13 @@ class SpeakArgs {
     var lang: String = "en-US"
     var male: Boolean = true
     var rate: Float = 1f
+}
+
+@InvokeArg
+class BackendSpeechArgs {
+    var text: String = ""
+    var url: String = ""
+    var token: String = ""
 }
 
 @InvokeArg
@@ -258,6 +267,36 @@ class VoicePlugin(private val activity: Activity) : Plugin(activity) {
         val id = UUID.randomUUID().toString()
         speaking[id] = invoke
         say(id, args)
+    }
+
+    /** Request a WAV from the configured GOPALUH backend. Playback stays in the page. */
+    @Command
+    fun synthesize(invoke: Invoke) {
+        val args = invoke.parseArgs(BackendSpeechArgs::class.java)
+        if (args.text.isBlank() || args.text.length > 3000) return invoke.reject("Speech text must be 1–3000 characters")
+        Thread {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = URL(args.url).openConnection() as HttpURLConnection
+                connection.requestMethod = "POST"
+                connection.connectTimeout = 15000
+                connection.readTimeout = 120000
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                if (args.token.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer ${args.token}")
+                val body = org.json.JSONObject().put("text", args.text).toString().toByteArray(Charsets.UTF_8)
+                connection.outputStream.use { it.write(body) }
+                val status = connection.responseCode
+                if (status !in 200..299) throw IllegalStateException("GOPALUH voice returned HTTP $status")
+                val bytes = connection.inputStream.use { it.readBytes() }
+                if (bytes.size <= 44) throw IllegalStateException("GOPALUH voice returned empty audio")
+                invoke.resolve(JSObject().apply { put("audio", Base64.encodeToString(bytes, Base64.NO_WRAP)) })
+            } catch (e: Exception) {
+                invoke.reject(e.message ?: "GOPALUH voice is unavailable")
+            } finally {
+                connection?.disconnect()
+            }
+        }.start()
     }
 
     @Command

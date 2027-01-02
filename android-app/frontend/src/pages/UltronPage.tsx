@@ -3,7 +3,8 @@ import type React from 'react';
 import { useNavigate } from 'react-router';
 import { ChevronDown, Crosshair, Eye, History, LayoutGrid, Mic, MicOff, Send, Settings2, Square, X } from 'lucide-react';
 import { authHeaders, fetchUltronDiagnostics, synthesizeSpeech, transcribeAudio } from '../lib/api';
-import { cameraCommand, checkLink, dropQueue, fetchHistory, hub, hudListening, isSynced, listenOnce, loadLink, logTurn, LOOK_SAID, askedLook, lookCommand, onNativePhone, onPhone, onWebPhone, saveLink, setupLink, shownLook, speakNative, stopNative, type Cam, type PhoneLink } from '../lib/phone';
+import { cameraCommand, checkLink, dropQueue, fetchHistory, hub, hudListening, isSynced, listenOnce, loadLink, logTurn, LOOK_SAID, askedLook, lookCommand, onNativePhone, onPhone, onWebPhone, saveLink, setupLink, shownLook, speakNative, stopNative, synthesizeBackendVoice, type Cam, type PhoneLink } from '../lib/phone';
+import { speechChunks } from '../lib/speech-text';
 import { conversation, deleteChat, MAIN, MAX_LINES, newChat, openChat, readChats, renameChat, saveTurn, setLines, switchChat, type ChatLine, type Chats } from '../lib/chats';
 import { drawSphere, fire, makeMesh } from '../lib/neuralSphere';
 import { awake, giveUp, playOut } from '../lib/awake';
@@ -992,7 +993,7 @@ export function UltronPage() {
   resumeRef.current = resume;
 
   // ----------------------------------------------------------------- speaking
-  const playKokoro = useCallback(async (blob: Blob, runId: number) => {
+  const playKokoro = useCallback(async (blob: Blob, runId: number, rate = 1) => {
     const ctx = ctxRef.current ?? new AudioContext();
     ctxRef.current = ctx;
     if (!outAnalyserRef.current) {
@@ -1005,6 +1006,7 @@ export function UltronPage() {
     if (runId !== runIdRef.current) return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
+    src.playbackRate.value = rate;
     src.connect(outAnalyserRef.current!);
     sourceRef.current = src;
     await playOut(ctx, src);
@@ -1190,6 +1192,22 @@ export function UltronPage() {
           const blob = await audio;
           if (runId !== runIdRef.current) return;
           if (phaseRef.current !== 'speaking') go('speaking');
+          const link = loadLink();
+          if (onNativePhone() && link.backendVoice && /[\u0B80-\u0BFF]/.test(clean)) {
+            for (const part of speechChunks(clean)) {
+              if (runId !== runIdRef.current) return;
+              try {
+                const wav = await synthesizeBackendVoice(part, link);
+                if (runId !== runIdRef.current) return;
+                await playKokoro(wav, runId, settingsRef.current.rate);
+              } catch (error) {
+                if (runId !== runIdRef.current) return;
+                setLog((lines) => [...lines, { role: 'system', text: `GOPALUH voice: ${errorText(error)}. Trying the phone voice.` }]);
+                await playBrowser(part, runId);
+              }
+            }
+            return;
+          }
           if (speechEngine !== 'browser' && blob) await playKokoro(blob, runId);
           else await playBrowser(clean, runId);
         });
