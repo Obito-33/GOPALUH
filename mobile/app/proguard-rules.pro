@@ -1,0 +1,1 @@
+-keep public class * extends android.service.notification.NotificationListenerService
